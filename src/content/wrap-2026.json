@@ -1,0 +1,63 @@
+{
+  "year": 2026,
+  "chapterName": "UX Chapter",
+  "door": {
+    "entry": {
+      "small": "UX CHAPTER",
+      "large": "2026 WRAP"
+    },
+    "exit": {
+      "small": "UX CHAPTER",
+      "large": "SEE YOU IN 2027"
+    }
+  },
+  "hint": "Scroll or click the door to step inside",
+  "ui": {
+    "loading": "Rewinding 2026…",
+    "skipIntro": "Skip intro",
+    "replayIntro": "Replay intro",
+    "doorLabel": "Open the door to the 2026 wrap",
+    "walkHint": "Scroll to walk · click a screen to look closer",
+    "facingHint": "Click the screen to open this memory",
+    "openMemory": "Open memory",
+    "back": "Back to the room",
+    "close": "Close",
+    "hallwayNav": "Memory lab",
+    "useExit": "Use the exit",
+    "yearLabel": "YEAR",
+    "replay": "Replay the year"
+  },
+  "memories": [],
+  "stations": [
+    {"id":"jan","month":"JAN","theme":"Kickoff","color":"#FF3B30","object":"calendar","stat":{"value":48,"suffix":"","label":"Chapter meetings held","context":"Placeholder: every other Tuesday, without fail."},"photo":null},
+    {"id":"feb","month":"FEB","theme":"Research","color":"#FF5E1A","object":"magnifier","stat":{"value":36,"suffix":"","label":"User interviews","context":"Placeholder."},"photo":null},
+    {"id":"mar","month":"MAR","theme":"Critique","color":"#FF8A00","object":"cursor","stat":{"value":64,"suffix":"","label":"Design critiques","context":"Placeholder."},"photo":null},
+    {"id":"apr","month":"APR","theme":"Shipping","color":"#FFD400","object":"devices","stat":{"value":12,"suffix":"","label":"Projects shipped","context":"Placeholder."},"photo":null},
+    {"id":"may","month":"MAY","theme":"Design system","color":"#8EDB2B","object":"blocks","stat":{"value":140,"suffix":"","label":"Components built","context":"Placeholder."},"photo":null},
+    {"id":"jun","month":"JUN","theme":"Learning","color":"#2BD96B","object":"books","stat":{"value":18,"suffix":"","label":"Workshops and talks","context":"Placeholder."},"photo":null},
+    {"id":"jul","month":"JUL","theme":"People","color":"#12C2E9","object":"chairs","stat":{"value":6,"suffix":"","label":"New members welcomed","context":"Placeholder."},"photo":null},
+    {"id":"aug","month":"AUG","theme":"Collaboration","color":"#3A8BFF","object":"threads","stat":{"value":9,"suffix":"","label":"Teams partnered with","context":"Placeholder."},"photo":null},
+    {"id":"sep","month":"SEP","theme":"Fuel","color":"#3A6BFF","object":"mug","stat":{"value":1200,"suffix":"","label":"Cups of coffee","context":"Placeholder fun stat."},"photo":null},
+    {"id":"oct","month":"OCT","theme":"Craft","color":"#8E44FF","object":"swatches","stat":{"value":300,"suffix":"","label":"Design files touched","context":"Placeholder."},"photo":null},
+    {"id":"nov","month":"NOV","theme":"Wins","color":"#C84BFF","object":"trophy","stat":{"value":5,"suffix":"","label":"Awards and shout-outs","context":"Placeholder."},"photo":null},
+    {"id":"dec","month":"DEC","theme":"Highlights","color":"#FF4FB6","object":"polaroids","stat":{"value":0,"suffix":"","label":"Top moments of the year","context":"Placeholder: opens the gallery."},"photo":null}
+  ],
+  "credits": [
+    "Built by the UX Chapter"
+  ],
+  "screens": [
+    {"id":"jan","month":"JAN","theme":"Kickoff","color":"#FF8A00","stat":{"value":48,"suffix":"","label":"Chapter meetings held","context":"Placeholder: every other Tuesday, without fail."},"photo":null,"alt":"JAN · Kickoff"},
+    {"id":"feb","month":"FEB","theme":"Research","color":"#FF4FB6","stat":{"value":36,"suffix":"","label":"User interviews","context":"Placeholder."},"photo":null,"alt":"FEB · Research"},
+    {"id":"mar","month":"MAR","theme":"Critique","color":"#12C2E9","stat":{"value":64,"suffix":"","label":"Design critiques","context":"Placeholder."},"photo":null,"alt":"MAR · Critique"},
+    {"id":"apr","month":"APR","theme":"Shipping","color":"#FFD400","stat":{"value":12,"suffix":"","label":"Projects shipped","context":"Placeholder."},"photo":null,"alt":"APR · Shipping"},
+    {"id":"may","month":"MAY","theme":"Design system","color":"#FF3B30","stat":{"value":140,"suffix":"","label":"Components built","context":"Placeholder."},"photo":null,"alt":"MAY · Design system"},
+    {"id":"jun","month":"JUN","theme":"Learning","color":"#2BD96B","stat":{"value":18,"suffix":"","label":"Workshops and talks","context":"Placeholder."},"photo":null,"alt":"JUN · Learning"},
+    {"id":"jul","month":"JUL","theme":"People","color":"#3A6BFF","stat":{"value":6,"suffix":"","label":"New members welcomed","context":"Placeholder."},"photo":null,"alt":"JUL · People"},
+    {"id":"aug","month":"AUG","theme":"Collaboration","color":"#8E44FF","stat":{"value":9,"suffix":"","label":"Teams partnered with","context":"Placeholder."},"photo":null,"alt":"AUG · Collaboration"}
+  ],
+  "display": {
+    "title": "2026 at a glance",
+    "subtitle": "Eight months of the UX Chapter, in numbers",
+    "label": "Year at a glance"
+  }
+}

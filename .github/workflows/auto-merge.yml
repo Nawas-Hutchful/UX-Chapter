@@ -1,0 +1,66 @@
+name: Auto-merge into main
+
+# Every pull request into main is merged automatically once the tests and build pass,
+# as long as it has no merge conflicts. Drafts and pull requests from forks are skipped.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  merge:
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Wait for GitHub to work out whether it merges cleanly
+        id: state
+        run: |
+          for i in $(seq 1 12); do
+            state=$(gh pr view "$PR" --json mergeable --jq .mergeable)
+            [ "$state" != "UNKNOWN" ] && break
+            sleep 5
+          done
+          echo "mergeable=$state" >> "$GITHUB_OUTPUT"
+          echo "Mergeable: $state"
+
+      - name: Merge
+        if: steps.state.outputs.mergeable == 'MERGEABLE'
+        run: gh pr merge "$PR" --merge --delete-branch
+
+      - name: Report conflicts
+        if: steps.state.outputs.mergeable != 'MERGEABLE'
+        run: |
+          echo "::warning::PR #$PR was not merged: it has conflicts with main (state: ${{ steps.state.outputs.mergeable }}). Resolve them and push again."
+
+      # A merge made with the workflow token does not trigger the push-to-main deploy,
+      # so start it here.
+      - name: Deploy the merged main
+        if: steps.state.outputs.mergeable == 'MERGEABLE'
+        run: gh workflow run deploy.yml --ref main
