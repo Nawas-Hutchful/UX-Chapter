@@ -79,10 +79,13 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
 
 - **Walking:** W / ↑ forward, S / ↓ back, A / ← and D / → step sideways. The scroll wheel steps forward and back.
   On touch screens a thumb stick in the bottom-left corner does the same.
-- **Looking (mouse):** first-person mouse look. A click on the scene (or opening the door with a click or key)
-  captures the mouse (pointer lock); moving it then turns the camera all the way round (360°) and up and down
-  (stopping short of straight up or down), with no button held. A crosshair in the middle of the view does the
-  aiming: click a screen under it to step up to it. Esc gives the mouse back; opening a memory card gives it back too.
+- **Looking (mouse):** first-person mouse look from the moment you are in the hall: moving the mouse over the
+  scene turns the camera all the way round (360°) and up and down (stopping short of straight up or down), with no
+  button held and no click needed first. Over the scene the cursor is hidden and a crosshair in the middle of the
+  view does the aiming; it turns into a hand over anything you can click. Any click on the scene (or opening the door
+  with a click or key, closing a memory with a click, or the shelf and nav buttons) also captures the mouse (pointer
+  lock), so it keeps turning with no screen edge in the way. Esc gives the mouse back; opening a memory card gives it
+  back too. Every clickable control on the page shows a hand cursor.
 - **Looking (touch):** drag with one finger anywhere on the scene.
 - **Bumping into things:** walls, the memory-lab counter, the display table and the lounge furniture block you. The
   raised platform in front of the memory lab is a step up.

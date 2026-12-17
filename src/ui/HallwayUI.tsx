@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { content, screenNumber } from '../content'
 import { DISPLAY_INDEX, TARGETS } from '../scene/layout'
-import { useWrap } from '../state/store'
+import { useWrap, type Phase } from '../state/store'
 import { useTouch } from '../lib/useTouch'
 import { TouchStick } from './TouchStick'
-import { usePointerLocked } from '../lib/pointerLock'
+import { lookAgain, usePointerLocked } from '../lib/pointerLock'
+
+/** Phases where a button press should hand the mouse back to looking around. */
+const LOOKING_AFTER = new Set<Phase>(['hallway', 'facing', 'returning'])
 
 /** What a target is called in the UI: its number, kicker and title for a tablet, the year for the wall screen. */
 export const targetText = (i: number) => {
@@ -30,6 +33,11 @@ export function HallwayUI() {
   const openCard = useWrap((s) => s.openCard)
   const leaveTarget = useWrap((s) => s.leaveTarget)
   const openBtn = useRef<HTMLButtonElement>(null)
+  /** Run a button's action, then keep looking around with the mouse if it led back into the room. */
+  const thenLook = (action: () => void) => () => {
+    action()
+    if (LOOKING_AFTER.has(useWrap.getState().phase)) lookAgain()
+  }
 
   const inHall = phase === 'hallway' || phase === 'facing' || phase === 'returning' || phase === 'card'
   const facing = phase === 'facing'
@@ -53,8 +61,14 @@ export function HallwayUI() {
       <p className={`walk-hint ${phase === 'card' ? '' : 'is-visible'} ${facing ? 'is-raised' : ''} ${touch ? 'is-touch' : ''}`}>{hint}</p>
 
       {touch && looking && <TouchStick raised={facing} />}
-      {/* Aiming: with the mouse captured, clicks go to what the crosshair is on. */}
-      {!touch && locked && looking && <div className="crosshair" aria-hidden="true" />}
+      {/* Aiming with a mouse: clicks go to what the crosshair is on, and it turns into a hand over anything clickable. */}
+      {!touch && looking && (
+        <div className="crosshair" aria-hidden="true">
+          <svg className="crosshair__hand" viewBox="0 0 24 24">
+            <path d="M9.5 3.2a1.6 1.6 0 0 1 3.2 0v6.3l.3-.1a1.6 1.6 0 0 1 2.4 1.2l.3-.1a1.6 1.6 0 0 1 2.4 1.3l.2-.1a1.6 1.6 0 0 1 2.3 1.5V16a6.5 6.5 0 0 1-6.5 6.5h-1.1a6.5 6.5 0 0 1-5-2.4L4.2 15a1.7 1.7 0 0 1 2.5-2.3l2.8 2.6V3.2z" />
+          </svg>
+        </div>
+      )}
 
       <div className={`facing ${facing && text ? 'is-visible' : ''}`} aria-hidden={!facing}>
         {text && (
@@ -66,7 +80,7 @@ export function HallwayUI() {
             </div>
             <div className="facing__actions">
               <button ref={openBtn} className="btn btn--primary" onClick={openCard} tabIndex={facing ? 0 : -1}>{content.ui.openMemory}</button>
-              <button className="btn" onClick={leaveTarget} tabIndex={facing ? 0 : -1}>{content.ui.back}</button>
+              <button className="btn" onClick={thenLook(leaveTarget)} tabIndex={facing ? 0 : -1}>{content.ui.back}</button>
             </div>
           </>
         )}
@@ -82,7 +96,7 @@ export function HallwayUI() {
                 <button
                   className={`memory-nav__item ${current ? 'is-current' : ''}`}
                   style={{ '--c': tx.color } as React.CSSProperties}
-                  onClick={() => faceTarget(t.index)}
+                  onClick={thenLook(() => faceTarget(t.index))}
                   aria-label={`${tx.eyebrow}: ${tx.title}`}
                   aria-current={t.index === active && facing ? 'true' : undefined}
                 >

@@ -4,6 +4,7 @@ import { asset, content, screenNumber, type Photo, type Screen } from '../conten
 import { prefersReducedMotion } from '../lib/useReducedMotion'
 import { TARGETS } from '../scene/layout'
 import { useWrap } from '../state/store'
+import { lookAgain } from '../lib/pointerLock'
 
 const fmt = new Intl.NumberFormat('en')
 
@@ -129,6 +130,8 @@ export function MemoryCard() {
   const phase = useWrap((s) => s.phase)
   const active = useWrap((s) => s.activeTarget)
   const closeCard = useWrap((s) => s.closeCard)
+  /** Closing with a click hands the mouse straight back to looking around. */
+  const close = () => { closeCard(); lookAgain() }
   const open = phase === 'card' && active >= 0
   const target = active >= 0 ? TARGETS[active] : null
   const dialog = useRef<HTMLDivElement>(null)
@@ -155,9 +158,9 @@ export function MemoryCard() {
   const color = target.screen?.color ?? '#c9a050'
 
   return (
-    <div className="card-scrim" onClick={(e) => { if (e.target === e.currentTarget) closeCard() }}>
+    <div className="card-scrim" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
       <div ref={dialog} className={`card ${target.screen ? 'card--memory' : 'card--year'}`} role="dialog" aria-modal="true" aria-labelledby="card-title" style={{ '--c': color } as React.CSSProperties}>
-        <button ref={closeBtn} className="card__close" onClick={closeCard} aria-label={content.ui.close}>✕</button>
+        <button ref={closeBtn} className="card__close" onClick={close} aria-label={content.ui.close}>✕</button>
         {target.screen ? <MemoryBody screen={target.screen} index={target.index} /> : <YearBody />}
       </div>
     </div>

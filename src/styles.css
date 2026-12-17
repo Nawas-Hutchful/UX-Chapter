@@ -26,16 +26,23 @@ button { font: inherit; color: inherit; }
 .app { position: fixed; inset: 0; }
 .scene { position: absolute !important; inset: 0; touch-action: none; }
 /* In the hall a click on the scene captures the mouse for looking around; over a screen it steps up to it. */
-.phase-hallway .scene, .phase-facing .scene { cursor: crosshair; }
-body.is-over-target .phase-hallway .scene, body.is-over-target .phase-facing .scene { cursor: pointer; }
+/* A hand on everything you can click */
+button:not(:disabled), a[href], [role="button"], summary, select, label[for] { cursor: pointer; }
+/* In the hall a mouse turns the view, so over the scene the crosshair stands in for the cursor. */
+@media (pointer: fine) {
+  .phase-hallway .scene, .phase-facing .scene, .phase-returning .scene { cursor: none; }
+}
 
-/* The crosshair while the mouse is captured: it grows into a ring over a screen you can click. */
+/* The crosshair: a dot in the middle of the view that turns into a hand over a screen you can click. */
 .crosshair {
   position: fixed; left: 50%; top: 50%; z-index: 6; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
   background: rgba(245, 239, 230, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); pointer-events: none;
   transition: width 0.15s ease, height 0.15s ease, margin 0.15s ease, background 0.15s ease;
 }
-body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: transparent; box-shadow: 0 0 0 2px rgba(245, 239, 230, 0.95), 0 0 0 3px rgba(0, 0, 0, 0.35); }
+.crosshair__hand { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -6px 0 0 -12px; opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.15s ease; }
+.crosshair__hand path { fill: #fffaf3; stroke: #17130f; stroke-width: 1.4; stroke-linejoin: round; }
+body.is-over-target .crosshair { background: transparent; box-shadow: none; }
+body.is-over-target .crosshair__hand { opacity: 1; transform: none; }
 
 /* Scene 0: loader */
 .loader {
