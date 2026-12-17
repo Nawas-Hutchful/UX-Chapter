@@ -37,6 +37,8 @@ export interface WrapContent {
   memories: Memory[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }
+  /** The people in the hall; the greeting pops up over one of them as you walk in. */
+  crew: { greeting: string }
   credits: string[]
 }
 

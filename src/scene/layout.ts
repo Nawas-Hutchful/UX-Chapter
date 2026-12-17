@@ -97,6 +97,23 @@ export const LOUNGE = {
     { x: 3.4, z: -6.4, r: 0.22, h: 0.42 },
   ],
 }
+/**
+ * The crew in the lounge, built with Zuri (zuri.brightkumedzro.com): three sit in the tub chairs and a host
+ * stands by the wall screen. Each seated model's origin is its hip joint; the host's is between the feet.
+ */
+export const CREW = {
+  seated: [
+    { model: 'guest-a', chair: 3 },
+    { model: 'guest-b', chair: 2 },
+    { model: 'guest-c', chair: 0 },
+  ],
+  host: { model: 'host', x: 5.45, z: -8.0, yaw: -1.05 },
+  /** Where the hips sit in a chair, from its center toward its back (m). */
+  hipBack: 0.06,
+  /** Who says hello when you come in (an index into seated). */
+  greeter: 1,
+}
+
 /** The gold-framed table under the wall screen. */
 export const DISPLAY_TABLE = { x: HALL.maxX - 0.75, w: 0.72, d: 3.72 }
 
@@ -140,6 +157,7 @@ const WALLS: Seg[] = (() => {
 const FURNITURE: Circle[] = [
   ...LOUNGE.chairs.map((c) => ({ x: c.x, z: c.z, r: 0.42 })),
   ...LOUNGE.tables.map((t) => ({ x: t.x, z: t.z, r: t.r + 0.04 })),
+  { x: CREW.host.x, z: CREW.host.z, r: 0.3 },
 ]
 
 /** Push a floor point (in place) out of anything it overlaps, keeping MOVE.radius clear. */
