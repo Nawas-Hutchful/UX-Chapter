@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
@@ -47,13 +47,43 @@ function RenderOnlyWhenNeeded() {
   return null
 }
 
+/** Most pixels to draw per frame, by quality: enough for a sharp phone screen at 2×. */
+const PIXEL_BUDGET = { high: 5.2e6, low: 2.4e6 }
+const MAX_DPR = 2
+
+/**
+ * Render at the screen's real pixel density (sharp on phones and retina screens), but
+ * within a pixel budget, so a big high-density monitor doesn't draw four times the pixels.
+ */
+function usePixelRatio(budget: number) {
+  const pick = () => {
+    const css = Math.max(1, window.innerWidth * window.innerHeight)
+    return Math.max(1, Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(budget / css)))
+  }
+  const [dpr, setDpr] = useState(pick)
+  useEffect(() => {
+    const update = () => setDpr(pick())
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [budget])
+  return dpr
+}
+
 export function Experience() {
   const quality = useWrap((s) => s.quality)
   const setQuality = useWrap((s) => s.setQuality)
+  // If even low quality struggles, trade some sharpness for frame rate, a step at a time.
+  const [scale, setScale] = useState(1)
+  const dpr = usePixelRatio(PIXEL_BUDGET[quality] * scale)
+  const decline = () => {
+    if (useWrap.getState().quality === 'high') setQuality('low')
+    else setScale((s) => Math.max(0.45, s * 0.7))
+  }
   return (
     <Canvas
       className="scene"
-      dpr={quality === 'high' ? [1, 1.5] : 1}
+      dpr={dpr}
       camera={{ fov: CAMERA.fov, near: 0.05, far: 80, position: [0, CAMERA.y, CAMERA.restZ] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}
@@ -71,7 +101,7 @@ export function Experience() {
         <Ready />
       </Suspense>
       {/* Drop to low quality if the frame rate keeps sagging. */}
-      <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />
+      <PerformanceMonitor flipflops={3} onDecline={decline} onFallback={() => setQuality('low')} />
       <RenderOnlyWhenNeeded />
       <CameraRig />
       <IntroDirector />

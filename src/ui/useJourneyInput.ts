@@ -4,9 +4,9 @@ import { rig } from '../scene/rig'
 import { prefersReducedMotion } from '../lib/useReducedMotion'
 import { useWrap } from '../state/store'
 
-/** Walk progress (0–1) per pixel of wheel / swipe: about 6 mm of walking per pixel. */
+/** Walk progress (0–1) per pixel: about 6 mm of walking per wheel pixel, 12 mm per pixel of swipe. */
 const WHEEL = 0.006 / WALK_LENGTH
-const SWIPE = 0.018 / WALK_LENGTH
+const SWIPE = 0.012 / WALK_LENGTH
 const KEY_STEP = 1.6 / WALK_LENGTH
 /** How far (in progress) you must keep scrolling back at the entrance before the door closes behind you. */
 const EXIT_PULL = 1.1 / WALK_LENGTH

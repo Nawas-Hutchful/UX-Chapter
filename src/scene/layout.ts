@@ -116,6 +116,8 @@ export interface Target {
   /** How far to stand back, and the lens to use, so it fills the view nicely. */
   distance: number
   fov: number
+  /** How wide the view must be to show it whole (the screen plus a little room). */
+  width: number
 }
 
 /** The tablets (one per screen in the content file), spread along the counter, each facing the room. */
@@ -129,7 +131,7 @@ const SCREEN_TARGETS: Target[] = content.screens.map((screen, index) => {
   n.normalize()
   const pos = p.clone().add(n.clone().multiplyScalar(0.05))
   pos.y = PLATFORM_Y + COUNTER.height + TABLET.stand + TABLET.h / 2
-  return { index, kind: 'screen' as const, screen, pos, normal: n, distance: 1.3, fov: 40 }
+  return { index, kind: 'screen' as const, screen, pos, normal: n, distance: 1.3, fov: 40, width: TABLET.w * 1.3 }
 })
 
 export const TARGETS: Target[] = [
@@ -141,17 +143,31 @@ export const TARGETS: Target[] = [
     normal: new THREE.Vector3(-1, 0, 0),
     distance: 5.2,
     fov: 52,
+    width: DISPLAY.w * 1.08,
   },
 ]
 export const DISPLAY_INDEX = SCREEN_TARGETS.length
 
-/** Camera pose for standing in front of a target. */
-export function facingPose(target: Target) {
-  const cam = target.pos.clone().add(target.normal.clone().multiplyScalar(target.distance))
+/** The furthest you can step back from the wall screen and stay in the room. */
+const MAX_DISTANCE = 10
+
+/**
+ * Camera pose for standing in front of a target, for a viewport of the given aspect
+ * (width / height). On tall screens (phones) the view is narrow, so step back until the
+ * target fits side to side, and lift it into the upper part of the view, clear of the
+ * controls at the bottom of the screen.
+ */
+export function facingPose(target: Target, aspect = 16 / 9) {
+  const halfV = Math.tan(THREE.MathUtils.degToRad(target.fov / 2))
+  const fit = target.width / 2 / (halfV * aspect)
+  const distance = Math.min(MAX_DISTANCE, Math.max(target.distance, fit))
+  const cam = target.pos.clone().add(target.normal.clone().multiplyScalar(distance))
   // Eye height: standing on the platform for the tablets, on the floor for the wall screen.
   cam.y = target.kind === 'screen' ? PLATFORM_Y + 1.5 : WALK.y
   const yaw = Math.atan2(target.normal.x, target.normal.z)
-  const pitch = Math.atan2(target.pos.y - cam.y, target.distance)
+  // Portrait: aim a little low so the target sits well above center.
+  const lift = aspect < 1 ? Math.atan(halfV * 0.3) : 0
+  const pitch = Math.atan2(target.pos.y - cam.y, distance) - lift
   return { camX: cam.x, camY: cam.y, camZ: cam.z, yaw, pitch, fov: target.fov }
 }
 

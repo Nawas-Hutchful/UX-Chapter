@@ -70,7 +70,7 @@ export function JourneyDirector() {
     if (phase !== 'facing' && phase !== 'returning') return
     const reduced = prefersReducedMotion()
     if (phase === 'facing') {
-      const pose = facingPose(TARGETS[activeTarget])
+      const pose = facingPose(TARGETS[activeTarget], window.innerWidth / window.innerHeight)
       // "Back" returns to the nearest point of the walk, not wherever you clicked from.
       rig.walk = rig.walkTarget = TARGET_WALK_U[activeTarget]
       if (reduced) { Object.assign(rig, pose); return }

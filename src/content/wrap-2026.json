@@ -26,7 +26,8 @@
     "useExit": "Use the exit",
     "yearLabel": "YEAR",
     "replay": "Replay the year",
-    "showPhoto": "Show photo"
+    "showPhoto": "Show photo",
+    "walkHintTouch": "Swipe up to walk · tap a screen to look closer"
   },
   "memories": [],
   "credits": [
@@ -190,5 +191,6 @@
     "title": "2026 at a glance",
     "subtitle": "Nine moments that made our year",
     "label": "Year at a glance"
-  }
+  },
+  "hintTouch": "Swipe up or tap the door to step inside"
 }
