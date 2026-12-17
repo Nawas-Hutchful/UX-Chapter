@@ -17,17 +17,20 @@
     "skipIntro": "Skip intro",
     "replayIntro": "Replay intro",
     "doorLabel": "Open the door to the 2026 wrap",
-    "walkHint": "Scroll to walk · click a screen to look closer",
+    "walkHint": "WASD or arrow keys to walk · move the mouse to look around · click a screen to step up to it · Esc frees the mouse",
+    "lookPrompt": "Click anywhere to look around with the mouse · WASD or arrow keys to walk",
     "facingHint": "Click the screen to open this memory",
     "openMemory": "Open memory",
     "back": "Back to the room",
     "close": "Close",
     "hallwayNav": "Memory lab",
-    "useExit": "Use the exit",
     "yearLabel": "YEAR",
     "replay": "Replay the year",
     "showPhoto": "Show photo",
-    "walkHintTouch": "Swipe up to walk · tap a screen to look closer"
+    "walkHintTouch": "Use the stick to walk · drag to look around · tap a screen to step up",
+    "shelfHint": "A and D or ← → to move along the shelf · move the mouse to look around · Esc to step back",
+    "shelfHintFree": "Click the scene to look around · A and D or ← → to move along the shelf · Esc to step back",
+    "shelfHintTouch": "Use the stick to move along the shelf · drag to look around"
   },
   "memories": [],
   "credits": [

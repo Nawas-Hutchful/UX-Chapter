@@ -15,11 +15,11 @@ export function useTargetEvents(index: number) {
   const isMine = (e: ThreeEvent<PointerEvent | MouseEvent>) =>
     e.intersections[0]?.object.userData.target === index && CLICKABLE.has(useWrap.getState().phase)
   const unhover = () => {
-    if (rig.hoverTarget === index) { rig.hoverTarget = -1; document.body.style.cursor = '' }
+    if (rig.hoverTarget === index) { rig.hoverTarget = -1; document.body.classList.remove('is-over-target') }
   }
   return {
     onClick: (e: ThreeEvent<MouseEvent>) => {
-      // A swipe to walk that happens to end on a screen is not a tap on it.
+      // A drag to look around that happens to end on a screen is not a click on it.
       if (e.delta > 10 || !isMine(e)) return
       e.stopPropagation()
       useWrap.getState().faceTarget(index)
@@ -27,7 +27,7 @@ export function useTargetEvents(index: number) {
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       if (!isMine(e)) { unhover(); return }
       e.stopPropagation()
-      if (rig.hoverTarget !== index) { rig.hoverTarget = index; document.body.style.cursor = 'pointer' }
+      if (rig.hoverTarget !== index) { rig.hoverTarget = index; document.body.classList.add('is-over-target') }
     },
     onPointerOut: unhover,
   }

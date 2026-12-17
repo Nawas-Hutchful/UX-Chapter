@@ -31,7 +31,7 @@ export interface WrapContent {
   hint: string
   /** The door hint on touch screens. */
   hintTouch: string
-  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'useExit' | 'yearLabel' | 'replay' | 'showPhoto', string>
+  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'yearLabel' | 'replay' | 'showPhoto' | 'shelfHint' | 'shelfHintFree' | 'shelfHintTouch' | 'lookPrompt', string>
   memories: Memory[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }

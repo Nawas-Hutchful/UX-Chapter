@@ -1,8 +1,9 @@
 import { Suspense, useEffect, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, events, useThree, type RootState } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useWrap } from '../state/store'
+import { isLocked } from '../lib/pointerLock'
 import { CAMERA } from './layout'
 import { Room } from './Room'
 import { Door } from './Door/Door'
@@ -70,6 +71,19 @@ function usePixelRatio(budget: number) {
   return dpr
 }
 
+/**
+ * Hover and clicks on the screens: from the pointer as usual, but from the crosshair in the
+ * middle of the view while the mouse is captured for looking around.
+ */
+const aimEvents: typeof events = (store) => ({
+  ...events(store),
+  compute(event: { offsetX: number; offsetY: number }, state: RootState) {
+    if (isLocked()) state.pointer.set(0, 0)
+    else state.pointer.set((event.offsetX / state.size.width) * 2 - 1, -(event.offsetY / state.size.height) * 2 + 1)
+    state.raycaster.setFromCamera(state.pointer, state.camera)
+  },
+})
+
 export function Experience() {
   const quality = useWrap((s) => s.quality)
   const setQuality = useWrap((s) => s.setQuality)
@@ -84,6 +98,7 @@ export function Experience() {
     <Canvas
       className="scene"
       dpr={dpr}
+      events={aimEvents}
       camera={{ fov: CAMERA.fov, near: 0.05, far: 80, position: [0, CAMERA.y, CAMERA.restZ] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}

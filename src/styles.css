@@ -25,6 +25,17 @@ button { font: inherit; color: inherit; }
 
 .app { position: fixed; inset: 0; }
 .scene { position: absolute !important; inset: 0; touch-action: none; }
+/* In the hall a click on the scene captures the mouse for looking around; over a screen it steps up to it. */
+.phase-hallway .scene, .phase-facing .scene { cursor: crosshair; }
+body.is-over-target .phase-hallway .scene, body.is-over-target .phase-facing .scene { cursor: pointer; }
+
+/* The crosshair while the mouse is captured: it grows into a ring over a screen you can click. */
+.crosshair {
+  position: fixed; left: 50%; top: 50%; z-index: 6; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: rgba(245, 239, 230, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); pointer-events: none;
+  transition: width 0.15s ease, height 0.15s ease, margin 0.15s ease, background 0.15s ease;
+}
+body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: transparent; box-shadow: 0 0 0 2px rgba(245, 239, 230, 0.95), 0 0 0 3px rgba(0, 0, 0, 0.35); }
 
 /* Scene 0: loader */
 .loader {
@@ -99,11 +110,30 @@ button { font: inherit; color: inherit; }
 .walk-hint {
   position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); transform: translateX(-50%); z-index: 6;
   margin: 0; padding: 8px 16px; border-radius: 999px; background: rgba(11, 10, 9, 0.55); backdrop-filter: blur(6px);
-  font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+  font-size: 13px; letter-spacing: 0.04em; width: max-content; max-width: calc(100vw - 32px); text-align: center; opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
 }
 .walk-hint { transition: opacity 0.4s ease, bottom 0.4s ease; }
 .walk-hint.is-visible { opacity: 1; transition: opacity 0.8s ease 0.4s, bottom 0.4s ease; }
 .walk-hint.is-raised { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 140px); }
+
+/* On touch screens the stick takes the bottom corner, so the hint moves to the top. */
+.walk-hint.is-touch, .walk-hint.is-touch.is-raised { top: calc(max(14px, env(safe-area-inset-top)) + 6px); bottom: auto; width: max-content; max-width: calc(100vw - 40px); }
+
+/* The thumb stick on touch screens: bottom left, above the nav. */
+.stick {
+  position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px); z-index: 9;
+  width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; touch-action: none;
+  background: rgba(11, 10, 9, 0.42); border: 1px solid rgba(245, 239, 230, 0.28); backdrop-filter: blur(6px);
+  animation: fade-in 0.5s ease 0.3s both;
+}
+/* At the shelf it moves up, clear of the bar with "Open memory" and "Back to the room". */
+.stick { transition: bottom 0.4s ease; }
+.stick.is-raised { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 140px); }
+@media (max-width: 560px) { .stick.is-raised { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 196px); } }
+.stick__knob {
+  width: 48px; height: 48px; border-radius: 50%; background: rgba(245, 239, 230, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
 
 .facing {
   position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); transform: translate(-50%, 8px); z-index: 8;
@@ -167,19 +197,6 @@ button { font: inherit; color: inherit; }
   .facing.is-visible { transition-delay: 0s; }
 }
 
-/* Use the exit */
-.exit-btn {
-  position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px); z-index: 8;
-  display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px 11px 14px;
-  border: 1px solid rgba(120, 230, 150, 0.55); border-radius: 999px; cursor: pointer;
-  background: rgba(10, 22, 14, 0.78); backdrop-filter: blur(8px); color: var(--ui-text);
-  font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
-  opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
-  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
-}
-.exit-btn.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity 0.4s ease, transform 0.4s ease; }
-.exit-btn:hover { background: rgba(16, 40, 24, 0.9); }
-.exit-btn__sign { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: #1f9d55; color: #fff; font-weight: 700; }
 .memory-nav__year { margin-left: 6px; padding-left: 6px; border-left: 1px solid rgba(245, 239, 230, 0.18); }
 
 /* The year card on the wall screen */
@@ -201,7 +218,7 @@ button { font: inherit; color: inherit; }
 .end__small { font-size: clamp(13px, 1.6vw, 16px); letter-spacing: 0.42em; color: var(--sconce-warm); }
 .end__large { font-size: clamp(38px, 7vw, 84px); line-height: 1; letter-spacing: 0.06em; }
 .end__credits { margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ui-muted); }
-@media (prefers-reduced-motion: reduce) { .end { animation-duration: 0.01s; animation-delay: 0s; } .end__content { animation-duration: 0.01s; } .exit-btn { transition-duration: 0.01s; } }
+@media (prefers-reduced-motion: reduce) { .end { animation-duration: 0.01s; animation-delay: 0s; } .end__content { animation-duration: 0.01s; } }
 
 /* Screen cards: stat, quote, list and the meetup gallery */
 .card__stat { margin: 10px 0 0; }
@@ -231,7 +248,6 @@ button { font: inherit; color: inherit; }
   .facing__actions .btn { flex: 1; min-height: 44px; }
   .walk-hint { max-width: calc(100vw - 32px); white-space: normal; text-align: center; font-size: 12.5px; line-height: 1.35; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); }
   .walk-hint.is-raised { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 206px); }
-  .exit-btn { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px); min-height: 44px; }
   .memory-nav { bottom: max(10px, env(safe-area-inset-bottom)); }
   .memory-nav ol { padding: 4px; }
   .memory-nav__item { padding: 10px; }
@@ -254,6 +270,5 @@ button { font: inherit; color: inherit; }
   .facing__title { font-size: 16px; }
   .walk-hint { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 54px); }
   .walk-hint.is-raised { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 112px); }
-  .exit-btn { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 52px); }
   .card { max-height: calc(100dvh - 16px); }
 }

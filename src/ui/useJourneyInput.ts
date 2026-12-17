@@ -1,121 +1,135 @@
 import { useEffect } from 'react'
-import { WALK_LENGTH, WALK_STOPS } from '../scene/layout'
-import { rig } from '../scene/rig'
-import { prefersReducedMotion } from '../lib/useReducedMotion'
-import { useWrap } from '../state/store'
+import { MOVE_KEYS, controls, releaseControls } from '../scene/controls'
+import { useWrap, type Phase } from '../state/store'
+import { isLocked, lockLook, releasedByUs, unlockLook } from '../lib/pointerLock'
+import { isTouch } from '../lib/useTouch'
 
-/** Walk progress (0–1) per pixel: about 6 mm of walking per wheel pixel, 12 mm per pixel of swipe. */
-const WHEEL = 0.006 / WALK_LENGTH
-const SWIPE = 0.012 / WALK_LENGTH
-const KEY_STEP = 1.6 / WALK_LENGTH
-/** How far (in progress) you must keep scrolling back at the entrance before the door closes behind you. */
-const EXIT_PULL = 1.1 / WALK_LENGTH
-/** Reduced motion walks from stop to stop along the path instead of gliding. */
-const STOPS = WALK_STOPS
+/** Metres walked per wheel pixel (a notch of a mouse wheel is about 100 px: 0.3 m). */
+const WHEEL = 0.003
+/** How far an upward swipe must go at the closed door before it opens. */
+const SWIPE_OPEN = 12
+/** Radians of turn per pixel of mouse movement while the mouse is captured (a typical first-person feel). */
+const MOUSE_LOOK = 0.0024
+/** Radians per pixel of finger drag on touch screens: a drag across a phone turns about 120°. */
+const touchLook = () => (Math.PI * 1.1) / Math.max(window.innerWidth, 600)
+/** Ignore the odd huge jump some browsers report for a single mouse move. */
+const MAX_STEP = 250
+
+/** Where looking around is possible, and so where the mouse stays captured. */
+const LOOK_PHASES = new Set<Phase>(['hallway', 'facing'])
+const KEEP_LOCK = new Set<Phase>(['hallway', 'facing', 'returning', 'doorOpening'])
 
 /**
- * The one scroll source: wheel, touch and keys. What they do depends on the phase:
- * at the closed door they open it, in the hall they walk (and walking back out past the
- * entrance closes the door), and while facing a screen or reading a card scroll is locked.
- * The pointer (or a sideways swipe) drives the look-around in the hall.
+ * Keyboard, mouse and touch. At the closed door, scrolling, a swipe up or W/↑/Space opens it.
+ * In the hall: WASD or the arrow keys walk (A and D step sideways); the mouse looks around
+ * first-person style once a click has captured it (all the way round while walking, half way
+ * round at the shelf); on touch screens a one-finger drag looks around; the wheel steps forward
+ * and back; Esc steps back from the shelf or closes a memory (and gives the mouse back).
  */
 export function useJourneyInput() {
   useEffect(() => {
-    let lastStep = 0
-    let touch: { x: number; y: number } | null = null
-    /** Backward scroll piled up while already standing at the entrance. */
-    let pull = 0
+    /** The finger that is dragging the view on a touch screen, and where it was. */
+    let drag: { id: number; x: number; y: number; startY: number } | null = null
 
-    /** Move the walk target by `delta` (positive = forward); handles leaving through the door. */
-    const move = (delta: number) => {
-      const atEntrance = rig.walkTarget <= 0.004
-      if (delta < 0 && atEntrance) {
-        pull += -delta
-        if (pull > EXIT_PULL) { pull = 0; useWrap.getState().closeDoor() }
-        return
-      }
-      pull = 0
-      rig.walkTarget = Math.min(1, Math.max(0, rig.walkTarget + delta))
-    }
+    const looking = () => LOOK_PHASES.has(useWrap.getState().phase)
 
-    const step = (dir: 1 | -1) => {
-      if (!prefersReducedMotion()) { move(dir * KEY_STEP); return }
-      const here = rig.walkTarget
-      if (dir < 0 && here <= 0.004) { useWrap.getState().closeDoor(); return }
-      const next = dir > 0 ? STOPS.find((u) => u > here + 0.01) : [...STOPS].reverse().find((u) => u < here - 0.01)
-      if (next !== undefined) rig.walkTarget = next
-    }
-
-    const walk = (delta: number) => {
-      if (prefersReducedMotion()) {
-        const now = performance.now()
-        if (now - lastStep > 450 && Math.abs(delta) > 0.02) { lastStep = now; step(delta > 0 ? 1 : -1) }
-      } else {
-        move(delta)
-      }
-    }
-
-    const onWheel = (e: WheelEvent) => {
-      const { phase, openDoor } = useWrap.getState()
-      if (phase === 'doorClosed' && e.deltaY > 8) openDoor()
-      else if (phase === 'hallway') walk(e.deltaY * WHEEL * (e.deltaMode === 1 ? 33 : 1))
-    }
-    const onPointer = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return
-      rig.pointerX = (e.clientX / window.innerWidth) * 2 - 1
-      rig.pointerY = (e.clientY / window.innerHeight) * 2 - 1
-    }
-    const recenter = () => { rig.pointerX = 0; rig.pointerY = 0 }
-    const onTouchStart = (e: TouchEvent) => {
-      const t = e.touches[0]
-      touch = t ? { x: t.clientX, y: t.clientY } : null
-    }
-    const onTouchMove = (e: TouchEvent) => {
-      if (!touch) return
-      const t = e.touches[0]
-      const dy = touch.y - t.clientY
-      const dx = t.clientX - touch.x
-      touch = { x: t.clientX, y: t.clientY }
-      const { phase, openDoor } = useWrap.getState()
-      if (phase === 'doorClosed' && dy > 12) openDoor()
-      else if (phase === 'hallway') {
-        walk(dy * SWIPE)
-        // A sideways swipe looks around; it eases back to center when the finger lifts.
-        rig.pointerX = Math.max(-1, Math.min(1, rig.pointerX - (dx / window.innerWidth) * 2.5))
-      }
-    }
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       const s = useWrap.getState()
       if (e.key === 'Escape') {
         if (s.phase === 'card') s.closeCard()
         else if (s.phase === 'facing') s.leaveTarget()
         return
       }
-      // Leave keys alone while a button or link has focus (Space/Enter belong to it).
-      const onControl = (e.target as HTMLElement)?.closest?.('button, a, input, [role="dialog"]')
-      const forward = ['ArrowDown', 'PageDown', 's', 'w'].includes(e.key) || (e.key === ' ' && !onControl)
-      const back = ['ArrowUp', 'PageUp'].includes(e.key)
-      if (s.phase === 'doorClosed' && forward) { e.preventDefault(); s.openDoor() }
-      else if (s.phase === 'hallway' && (forward || back)) { e.preventDefault(); step(forward ? 1 : -1) }
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      // Space and Enter belong to whatever button or link has focus.
+      const onControl = (e.target as HTMLElement)?.closest?.('button, a, input, textarea, select, [role="dialog"]')
+      if (s.phase === 'doorClosed') {
+        if (['KeyW', 'ArrowUp', 'PageDown'].includes(e.code) || (e.code === 'Space' && !onControl)) {
+          e.preventDefault()
+          s.openDoor()
+          // A key press counts as a gesture, so the mouse can be captured for looking around inside.
+          if (!isTouch()) lockLook()
+        }
+        return
+      }
+      if (MOVE_KEYS.has(e.code) && looking()) {
+        e.preventDefault()
+        controls.keys.add(e.code)
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => { controls.keys.delete(e.code) }
+
+    const onWheel = (e: WheelEvent) => {
+      const { phase, openDoor } = useWrap.getState()
+      if (phase === 'doorClosed' && e.deltaY > 8) openDoor()
+      else if (phase === 'hallway') controls.wheel += e.deltaY * WHEEL * (e.deltaMode === 1 ? 33 : 1)
     }
 
+    const onPointerDown = (e: PointerEvent) => {
+      // (At the door, a swipe that starts on the door itself counts too.)
+      const onScene = e.target instanceof HTMLCanvasElement || (e.target as HTMLElement).classList?.contains('door-hit')
+      if (!onScene) return
+      if (e.pointerType === 'mouse') {
+        // A click on the scene captures the mouse for looking around.
+        if (e.button === 0 && looking() && !isLocked()) lockLook()
+        return
+      }
+      if (drag) return
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, startY: e.clientY }
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') {
+        if (!isLocked() || !looking()) return
+        controls.lookX += Math.max(-MAX_STEP, Math.min(MAX_STEP, e.movementX)) * MOUSE_LOOK
+        controls.lookY += Math.max(-MAX_STEP, Math.min(MAX_STEP, e.movementY)) * MOUSE_LOOK
+        return
+      }
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      drag.x = e.clientX
+      drag.y = e.clientY
+      const s = useWrap.getState()
+      if (s.phase === 'doorClosed' && drag.startY - e.clientY > SWIPE_OPEN) { s.openDoor(); return }
+      if (looking()) { controls.lookX += dx * touchLook(); controls.lookY += dy * touchLook() }
+    }
+    const onPointerUp = (e: PointerEvent) => { if (drag && e.pointerId === drag.id) drag = null }
+
+    // Esc while the mouse is captured: the browser gives the mouse back and may keep the key
+    // press to itself, so at the shelf treat losing the mouse as Esc and step back.
+    const onLockChange = () => {
+      if (isLocked()) return
+      if (releasedByUs() || !document.hasFocus()) return
+      const s = useWrap.getState()
+      if (s.phase === 'facing') s.leaveTarget()
+    }
+    const onBlur = () => { drag = null; releaseControls() }
+
+    // Give the mouse back wherever there is nothing to look around at (a memory card, the door, the end).
+    const stopWatching = useWrap.subscribe((s, prev) => {
+      if (s.phase !== prev.phase && !KEEP_LOCK.has(s.phase)) unlockLook()
+    })
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
     window.addEventListener('wheel', onWheel, { passive: true })
-    window.addEventListener('pointermove', onPointer, { passive: true })
-    document.documentElement.addEventListener('pointerleave', recenter)
-    window.addEventListener('blur', recenter)
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: true })
-    window.addEventListener('touchend', recenter, { passive: true })
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('pointerlockchange', onLockChange)
     return () => {
+      stopWatching()
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('pointermove', onPointer)
-      document.documentElement.removeEventListener('pointerleave', recenter)
-      window.removeEventListener('blur', recenter)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('touchend', recenter)
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('pointerlockchange', onLockChange)
     }
   }, [])
 }

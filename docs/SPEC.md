@@ -33,8 +33,8 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
 | 1. Memory rewind | The camera flies backward through the hallway as memories flash past, then exits through a doorway | Auto | ≤ 6 s (skippable) |
 | 2. Closed door (hero) | Dark room, carved door in the center, "UX CHAPTER / 2026 WRAP" | The door slams shut at the end of scene 1 | Waits for the visitor |
 | 3. Door opens | The handle turns, the door swings inward, color floods out, the camera moves through | Click the door, press Enter/Space, or scroll | ~1.6 s |
-| 4. Hallway journey | Walking down a colorful arched hallway, with one station per month and a clickable object at each | Scroll | Visitor's pace |
-| 5. Exit door | The lights dim and the door ahead swings shut: "UX CHAPTER / SEE YOU IN 2027" | Scroll reaches ~95% | ~1.5 s, then rests |
+| 4. The hall | Walking freely around the exhibition hall in first person, up to the shelf of memory screens and the wall display | Keys (WASD / arrows), mouse to look, touch stick | Visitor's pace |
+| 5. The exit | Walking out through the exit doorway: the screen fades to black, then "UX CHAPTER / SEE YOU IN 2027" | Walking through the exit | ~2 s, then rests |
 
 ### Scene 1 — Memory rewind (hero intro)
 
@@ -70,9 +70,32 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
 - **Trigger:** clicking the door or handle, Enter/Space while it has focus, or the first scroll or swipe.
 - **Sequence:** the handle turns (200 ms) → the door swings **inward on its hinge** (~1.4 s, `power2.inOut`) → **colored light floods** the dark room → the camera **moves through the doorway** into the hallway.
 - The move must be **continuous**: one 3D scene, no page cut. The recommended way is to render the hallway behind the door in the same scene, or to use drei's `MeshPortalMaterial` on the door opening and blend into it.
-- When the camera reaches the hallway, **scroll takes over** the camera.
+- When the camera reaches the hall, **the visitor takes over**: from here they walk freely (scene 4).
 
-### Scene 4 — The designer's hallway
+### Scene 4 — The hall (free walk)
+
+> **Changed:** the hall is now walked freely in first person instead of along a scroll path. This section's
+> first part describes the controls; the original hallway art direction below it is kept for reference.
+
+- **Walking:** W / ↑ forward, S / ↓ back, A / ← and D / → step sideways. The scroll wheel steps forward and back.
+  On touch screens a thumb stick in the bottom-left corner does the same.
+- **Looking (mouse):** first-person mouse look. A click on the scene (or opening the door with a click or key)
+  captures the mouse (pointer lock); moving it then turns the camera all the way round (360°) and up and down
+  (stopping short of straight up or down), with no button held. A crosshair in the middle of the view does the
+  aiming: click a screen under it to step up to it. Esc gives the mouse back; opening a memory card gives it back too.
+- **Looking (touch):** drag with one finger anywhere on the scene.
+- **Bumping into things:** walls, the memory-lab counter, the display table and the lounge furniture block you. The
+  raised platform in front of the memory lab is a step up.
+- **The shelf:** click (with the crosshair) or tap a memory screen (or pick it in the nav) to walk up to it. At the shelf you can still turn
+  up to 90° each way (half way round) to look along it, and move along it with A / D or ← / → (W / S step closer or
+  back; the stick on touch). The screen in front of you becomes the current one. Click it again, press Enter on
+  "Open memory", or click "Open memory" to open its card. Esc or "Back to the room" steps you back into the room
+  (with the mouse captured, the Esc that gives the mouse back also steps you back).
+- **Leaving:** there is no exit button. Walking through the exit doorway at the back of the hall ends the visit
+  (scene 5). Walking back out through the front door closes it behind you (scene 2).
+- **Nav:** a row of dots along the bottom names every screen and walks you to it (keyboard and screen-reader access).
+
+#### Original hallway art direction (reference)
 
 - **Look:** inspiration image 2. A long tunnel of **colorful concentric arches**, a **glossy reflective floor**, and **round portal windows** in both side walls with small, lit "rooms" behind them. It is a creative space: framed artwork, design tools, sketches.
 - **Scroll means walking.** Scroll progress maps to the camera's position along a path down the hallway, with damping so it glides. A very slight sway is allowed. No head-bob.
@@ -91,7 +114,12 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
 - **Progress timeline:** a thin `JAN · FEB · … · DEC` bar along the bottom with the current month highlighted. Clicking a month **glides** to that station.
 - An **ambient sound toggle** (off by default) sits at top right.
 
-### Scene 5 — The exit door
+### Scene 5 — The exit
+
+> **Changed:** you leave by walking through the exit doorway at the back of the hall. The screen fades to black and
+> the sign-off below shows, with **Replay the year**. The door-closing version below is kept for reference.
+
+#### Original exit door (reference)
 
 - At the end of the hallway stands a **second door, matching the first** (the same wood and carving style).
 - When scroll reaches ~95%, the camera stops in front of it, **the hallway lights dim behind you**, and the door **swings shut** with the same thud.
@@ -262,15 +290,15 @@ docs/
   inspiration/
 ```
 
-**The scene state machine** (`phase`): `loading → intro → doorClosed → doorOpening → hallway → exitClosing → end`. Scroll and clicks only do what the current phase allows.
+**The scene state machine** (`phase`): `loading → intro → doorClosed → doorOpening → hallway ⇄ facing ⇄ card`, `facing → returning → hallway`, `hallway → exiting → end` (walking through the exit) and `hallway → doorClosing → doorClosed` (walking back out through the door). Input only does what the current phase allows.
 
 ---
 
 ## 9. Accessibility
 
 - **Photosensitivity:** follow the flash rules in scene 1. This is not optional.
-- **Reduced motion:** honor `prefers-reduced-motion`. Use the short crossfade intro, fades instead of camera swoops, and no particles. Hallway navigation becomes station-to-station jumps.
-- **Keyboard:** Tab reaches the door, then each station object in order, then the timeline. Enter/Space activates. Esc closes the card. Focus is trapped while the card is open.
+- **Reduced motion:** honor `prefers-reduced-motion`. Use the short crossfade intro, fades instead of camera swoops, and no particles. Walking is under the visitor's own control; automatic camera moves (to the shelf, back, through the exit) become instant.
+- **Keyboard:** the hall can be walked with WASD or the arrow keys. Tab reaches the door, then the nav of every screen. Enter/Space activates. Esc closes the card, and steps back from the shelf. Focus is trapped while the card is open.
 - **Screen readers and no-WebGL:** `AccessibleWrap` gives the same story as plain, semantic HTML: headings, the stats as a list, the gallery with alt text. Link to it with a visible "View as text" link. It is also the fallback when WebGL isn't available.
 - **Contrast:** UI text meets WCAG AA against its background.
 - **Sound** never plays without the visitor turning it on.

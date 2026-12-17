@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 
 /**
- * The scene state machine (SPEC.md section 8). Scroll and clicks only do what the current
- * phase allows. `hallway` = walking the hall; `facing` = stepped up to a screen;
- * `card` = its memory is open; `exiting` → `end` = walking out through the exit.
+ * The scene state machine (SPEC.md section 8). Input only does what the current phase
+ * allows. `hallway` = walking around the hall freely; `facing` = standing at the shelf (or
+ * the wall screen), where you can look around and move along it; `card` = a memory is open;
+ * `returning` = stepping back into the room; `exiting` → `end` = walking out through the exit.
  */
 /** Rendering quality: 'low' drops the floor reflections, antialiasing and pixel ratio. */
 export type Quality = 'high' | 'low'
@@ -28,10 +29,10 @@ interface WrapState {
   assetsReady: boolean
   /** The screen being faced (or whose card is open), or −1. */
   activeTarget: number
+  /** Bumped each time you step up to a screen, so the camera walks over to it. */
+  focusRun: number
   /** The screen nearest the camera while walking, for the nav. */
   nearTarget: number
-  /** Whether you are close enough to the exit to use it. */
-  nearExit: boolean
   quality: Quality
   setQuality: (q: Quality) => void
   setAssetsReady: () => void
@@ -46,12 +47,14 @@ interface WrapState {
   enterHallway: () => void
   /** Step up to a screen; doing it again on the same screen opens its card. */
   faceTarget: (i: number) => void
+  /** Moving along the shelf: the screen in front of you is now this one. */
+  setActiveTarget: (i: number) => void
   openCard: () => void
   closeCard: () => void
   leaveTarget: () => void
   setNearTarget: (i: number) => void
-  setNearExit: (near: boolean) => void
-  useExit: () => void
+  /** You walked through the exit. */
+  exitThrough: () => void
   exitDone: () => void
   /** Back to the closed door after the end screen (the intro does not play again). */
   replay: () => void
@@ -63,29 +66,29 @@ export const useWrap = create<WrapState>((set, get) => ({
   skipRequested: false,
   assetsReady: false,
   activeTarget: -1,
+  focusRun: 0,
   nearTarget: -1,
-  nearExit: false,
   quality: initialQuality(),
   setQuality: (quality) => { if (get().quality !== quality) set({ quality }) },
   setAssetsReady: () => set({ assetsReady: true }),
-  startIntro: () => set((s) => ({ phase: 'intro', introRun: s.introRun + 1, skipRequested: false, activeTarget: -1, nearExit: false })),
+  startIntro: () => set((s) => ({ phase: 'intro', introRun: s.introRun + 1, skipRequested: false, activeTarget: -1 })),
   requestSkip: () => set({ skipRequested: true }),
   finishIntro: () => set({ phase: 'doorClosed', skipRequested: false }),
   openDoor: () => { if (get().phase === 'doorClosed') set({ phase: 'doorOpening' }) },
-  closeDoor: () => { if (get().phase === 'hallway') set({ phase: 'doorClosing', nearTarget: -1, nearExit: false }) },
+  closeDoor: () => { if (get().phase === 'hallway') set({ phase: 'doorClosing', nearTarget: -1 }) },
   doorShut: () => set({ phase: 'doorClosed', activeTarget: -1 }),
   enterHallway: () => set({ phase: 'hallway', activeTarget: -1 }),
   faceTarget: (i) => {
     const { phase, activeTarget } = get()
     if (phase === 'facing' && activeTarget === i) { set({ phase: 'card' }); return }
-    if (phase === 'hallway' || phase === 'facing' || phase === 'returning') set({ phase: 'facing', activeTarget: i, nearExit: false })
+    if (phase === 'hallway' || phase === 'facing' || phase === 'returning') set((s) => ({ phase: 'facing', activeTarget: i, focusRun: s.focusRun + 1 }))
   },
+  setActiveTarget: (i) => { if (get().phase === 'facing' && get().activeTarget !== i) set({ activeTarget: i }) },
   openCard: () => { if (get().phase === 'facing') set({ phase: 'card' }) },
   closeCard: () => { if (get().phase === 'card') set({ phase: 'facing' }) },
   leaveTarget: () => { if (get().phase === 'facing') set({ phase: 'returning' }) },
   setNearTarget: (i) => { if (get().nearTarget !== i) set({ nearTarget: i }) },
-  setNearExit: (near) => { if (get().nearExit !== near) set({ nearExit: near }) },
-  useExit: () => { if (get().phase === 'hallway') set({ phase: 'exiting', nearExit: false, nearTarget: -1 }) },
+  exitThrough: () => { if (get().phase === 'hallway') set({ phase: 'exiting', nearTarget: -1 }) },
   exitDone: () => { if (get().phase === 'exiting') set({ phase: 'end' }) },
   replay: () => { if (get().phase === 'end') set({ phase: 'doorClosed', activeTarget: -1, nearTarget: -1 }) },
 }))
