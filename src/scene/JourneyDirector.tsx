@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import gsap from 'gsap'
 import { useWrap } from '../state/store'
 import { prefersReducedMotion } from '../lib/useReducedMotion'
-import { CAMERA, EXIT_POSES, EXIT_ZONE, TARGETS, TARGET_WALK_U, facingPose, nearestTarget, walkPose } from './layout'
+import { CAMERA, EXIT_POSES, EXIT_ZONE, TARGETS, facingPose, nearestTarget, targetWalkU, walkPose } from './layout'
 import { rig } from './rig'
 
 const DOOR_OPEN = -1.75
@@ -70,9 +70,10 @@ export function JourneyDirector() {
     if (phase !== 'facing' && phase !== 'returning') return
     const reduced = prefersReducedMotion()
     if (phase === 'facing') {
-      const pose = facingPose(TARGETS[activeTarget], window.innerWidth / window.innerHeight)
+      const aspect = window.innerWidth / window.innerHeight
+      const pose = facingPose(TARGETS[activeTarget], aspect)
       // "Back" returns to the nearest point of the walk, not wherever you clicked from.
-      rig.walk = rig.walkTarget = TARGET_WALK_U[activeTarget]
+      rig.walk = rig.walkTarget = targetWalkU(activeTarget, aspect)
       if (reduced) { Object.assign(rig, pose); return }
       const tl = gsap.timeline()
       tl.to(rig, { camX: pose.camX, camZ: pose.camZ, duration: 1.3, ease: 'power2.inOut' }, 0)
@@ -80,7 +81,7 @@ export function JourneyDirector() {
       return () => { tl.kill() }
     }
     const done = () => useWrap.getState().enterHallway()
-    const pose = walkPose(rig.walk)
+    const pose = walkPose(rig.walk, window.innerWidth / window.innerHeight)
     if (reduced) { Object.assign(rig, pose); done(); return }
     const tw = gsap.to(rig, { ...pose, duration: 1.0, ease: 'power2.inOut', onComplete: done })
     return () => { tw.kill() }
@@ -109,8 +110,9 @@ export function JourneyDirector() {
       rig.walkTarget = Math.min(1, Math.max(0, rig.walkTarget))
       if (prefersReducedMotion()) rig.walk = rig.walkTarget
       else rig.walk += (rig.walkTarget - rig.walk) * (1 - Math.exp(-dt * 3))
-      Object.assign(rig, walkPose(rig.walk))
-      state.setNearTarget(nearestTarget(rig.walk))
+      const aspect = window.innerWidth / window.innerHeight
+      Object.assign(rig, walkPose(rig.walk, aspect))
+      state.setNearTarget(nearestTarget(rig.walk, aspect))
       state.setNearExit(rig.walk >= EXIT_ZONE[0] && rig.walk <= EXIT_ZONE[1])
     } else if (state.phase === 'facing' || state.phase === 'card') {
       state.setNearTarget(state.activeTarget)
