@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { content, screenNumber } from '../content'
 import { DISPLAY_INDEX, TARGETS } from '../scene/layout'
 import { useWrap } from '../state/store'
+import { useTouch } from '../lib/useTouch'
 
 /** What a target is called in the UI: its number, kicker and title for a tablet, the year for the wall screen. */
 export const targetText = (i: number) => {
@@ -18,6 +19,7 @@ export const targetText = (i: number) => {
  */
 export function HallwayUI() {
   const phase = useWrap((s) => s.phase)
+  const touch = useTouch()
   const active = useWrap((s) => s.activeTarget)
   const near = useWrap((s) => s.nearTarget)
   const nearExit = useWrap((s) => s.nearExit)
@@ -40,7 +42,7 @@ export function HallwayUI() {
   return (
     <>
       {/* Always on while in the hall; it steps up out of the way of the facing controls and the exit button. */}
-      <p className={`walk-hint ${phase === 'card' ? '' : 'is-visible'} ${facing || showExit ? 'is-raised' : ''}`}>{content.ui.walkHint}</p>
+      <p className={`walk-hint ${phase === 'card' ? '' : 'is-visible'} ${facing || showExit ? 'is-raised' : ''}`}>{touch ? content.ui.walkHintTouch : content.ui.walkHint}</p>
 
       <div className={`facing ${facing && text ? 'is-visible' : ''}`} aria-hidden={!facing}>
         {text && (

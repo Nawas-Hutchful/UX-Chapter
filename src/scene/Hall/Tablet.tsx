@@ -19,7 +19,8 @@ export function useTargetEvents(index: number) {
   }
   return {
     onClick: (e: ThreeEvent<MouseEvent>) => {
-      if (!isMine(e)) return
+      // A swipe to walk that happens to end on a screen is not a tap on it.
+      if (e.delta > 10 || !isMine(e)) return
       e.stopPropagation()
       useWrap.getState().faceTarget(index)
     },
@@ -50,18 +51,25 @@ export function Tablet({ target }: { target: Target }) {
     return t
   }, [target])
   useEffect(() => () => map.dispose(), [map])
-  // A photo or backdrop screen redraws once its (small) image has loaded.
+  // Redraw once the web fonts are ready (the first draw may have used a fallback font),
+  // and again once a photo or backdrop screen's image has loaded.
   useEffect(() => {
-    const src = target.screen?.photos?.[0]?.thumb ?? target.screen?.backdrop?.src
-    if (!src) return
-    const img = new Image()
-    img.decoding = 'async'
-    img.onload = () => {
-      map.image = drawScreenTile(target.screen!, target.index, img)
+    let alive = true
+    let img: HTMLImageElement | null = null
+    const redraw = () => {
+      if (!alive) return
+      map.image = drawScreenTile(target.screen!, target.index, img?.complete ? img : null)
       map.needsUpdate = true
     }
-    img.src = asset(src)
-    return () => { img.onload = null }
+    document.fonts?.ready.then(redraw)
+    const src = target.screen?.photos?.[0]?.thumb ?? target.screen?.backdrop?.src
+    if (src) {
+      img = new Image()
+      img.decoding = 'async'
+      img.onload = redraw
+      img.src = asset(src)
+    }
+    return () => { alive = false; if (img) img.onload = null }
   }, [map, target])
 
   useFrame((_, dt) => {

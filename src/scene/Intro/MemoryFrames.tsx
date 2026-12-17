@@ -38,19 +38,20 @@ function useSlots(count: number) {
 
 /** Textures drawn from the memory-lab screens, the first one nearest the door. */
 function useGeneratedTextures(count: number) {
-  const textures = useMemo(
+  // One texture per screen (they repeat along the flight), drawn at normal resolution:
+  // the frames rush past, so extra detail would only cost memory.
+  const unique = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => {
-        const n = i % content.screens.length
-        const t = new THREE.CanvasTexture(drawScreenTile(content.screens[n], n))
+      content.screens.map((screen, n) => {
+        const t = new THREE.CanvasTexture(drawScreenTile(screen, n, null, 1))
         t.colorSpace = THREE.SRGBColorSpace
         t.anisotropy = 4
         return t
       }),
-    [count],
+    [],
   )
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures])
-  return textures
+  useEffect(() => () => unique.forEach((t) => t.dispose()), [unique])
+  return useMemo(() => Array.from({ length: count }, (_, i) => unique[i % unique.length]), [count, unique])
 }
 
 function PhotoTextures({ children }: { children: (t: THREE.Texture[]) => React.ReactNode }) {

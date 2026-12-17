@@ -29,7 +29,9 @@ export interface WrapContent {
   chapterName: string
   door: { entry: DoorText; exit: DoorText }
   hint: string
-  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'useExit' | 'yearLabel' | 'replay' | 'showPhoto', string>
+  /** The door hint on touch screens. */
+  hintTouch: string
+  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'useExit' | 'yearLabel' | 'replay' | 'showPhoto', string>
   memories: Memory[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }

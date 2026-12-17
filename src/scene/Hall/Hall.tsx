@@ -278,6 +278,16 @@ function WallDisplay() {
     return t
   }, [])
   useEffect(() => () => map.dispose(), [map])
+  // Redraw once the web fonts are ready, in case the first draw used a fallback font.
+  useEffect(() => {
+    let alive = true
+    document.fonts?.ready.then(() => {
+      if (!alive) return
+      map.image = drawYearDisplay()
+      map.needsUpdate = true
+    })
+    return () => { alive = false }
+  }, [map])
   useFrame((_, dt) => {
     if (!mat.current) return
     const k = targetGlow(DISPLAY_INDEX) * 0.95

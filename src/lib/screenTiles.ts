@@ -45,12 +45,17 @@ function drawCover(g: CanvasRenderingContext2D, img: CanvasImageSource & { width
   g.drawImage(img, (img.width - sw) * ax, (img.height - sh) / 2, sw, sh, x, y, w, h)
 }
 
-export function drawScreenTile(screen: Screen, index: number, photo?: HTMLImageElement | null): HTMLCanvasElement {
+/**
+ * `scale` multiplies the canvas resolution (the layout stays in TILE units): 1.5 keeps the
+ * words crisp when a tablet fills a phone screen up close.
+ */
+export function drawScreenTile(screen: Screen, index: number, photo?: HTMLImageElement | null, scale = 1.5): HTMLCanvasElement {
   const { w: W, h: H } = TILE
   const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
+  c.width = Math.round(W * scale)
+  c.height = Math.round(H * scale)
   const g = c.getContext('2d')!
+  g.scale(scale, scale)
   const pad = 40
 
   // A backdrop screen: the image full-bleed, with a dark fade at the bottom for the words.
@@ -167,5 +172,5 @@ export function drawScreenTile(screen: Screen, index: number, photo?: HTMLImageE
 }
 
 export function screenTileDataUrl(screen: Screen, index: number) {
-  return drawScreenTile(screen, index).toDataURL('image/webp', 0.85)
+  return drawScreenTile(screen, index, null, 1).toDataURL('image/webp', 0.85)
 }
