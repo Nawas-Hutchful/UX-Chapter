@@ -8,6 +8,7 @@ import { ALCOVE, COUNTER, COUNTER_PATH, DISPLAY, DISPLAY_INDEX, DISPLAY_TABLE, E
 import { BLACK_WALL, CEILING, DARK_METAL, GOLD, LED, LED_SOFT, woodTexture } from './materials'
 import { extrudeOutline, ribbon, strip, sweptBox } from './geometry'
 import { Tablet, targetGlow, useTargetEvents } from './Tablet'
+import { Crew } from './Crew'
 import { useWrap, type Phase } from '../../state/store'
 
 /** Phases where the hall cannot be seen (the door is shut, or the end screen is up). */
@@ -406,6 +407,7 @@ export function Hall() {
       <Ceiling wood={wood} />
       <Alcove wood={wood} />
       <Lounge />
+      <Crew />
       <WallDisplay />
       <Exit />
 

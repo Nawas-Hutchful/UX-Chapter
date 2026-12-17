@@ -93,6 +93,14 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
   (with the mouse captured, the Esc that gives the mouse back also steps you back).
 - **Leaving:** there is no exit button. Walking through the exit doorway at the back of the hall ends the visit
   (scene 5). Walking back out through the front door closes it behind you (scene 2).
+- **The crew:** four full-body 3D people made with Zuri (zuri.brightkumedzro.com, MIT), all with oval faces: two
+  masculine and two feminine, with buzz cut, fade, afro and high top hair, in a T-shirt, hoodie, V-neck and kente, two
+  with glasses. Three sit in the lounge chairs and one, the host in kente, stands by the year-at-a-glance screen.
+  They are baked once into `public/models/crew/*.glb` (seated ones bent into a sitting pose, vertex data quantized),
+  load after the intro, and are left out quietly if they fail to load. Walking in pops a speech bubble over one of
+  the seated crew ("Hi, welcome to the UX Chapter wrap room." from `crew.greeting` in the content file) for a few
+  seconds, and again whenever you come close. With reduced motion the bubble appears without its pop and the host
+  stays still.
 - **Nav:** a row of dots along the bottom names every screen and walks you to it (keyboard and screen-reader access).
 
 #### Original hallway art direction (reference)

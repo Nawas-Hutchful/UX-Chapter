@@ -303,5 +303,8 @@
     "subtitle": "Nine moments that made our year",
     "label": "Year at a glance"
   },
+  "crew": {
+    "greeting": "Hi, welcome to the UX Chapter wrap room."
+  },
   "hintTouch": "Swipe up or tap the door to step inside"
 }
