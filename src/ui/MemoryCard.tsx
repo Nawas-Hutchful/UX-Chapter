@@ -47,29 +47,46 @@ function Gallery({ photos }: { photos: Photo[] }) {
   )
 }
 
-function MemoryBody({ screen, index }: { screen: Screen; index: number }) {
+/** The left half of a card: the photos or picture if there are any, otherwise the stat, quote or screen number, big. */
+function Lead({ screen, index }: { screen: Screen; index: number }) {
   const shown = useCountUp(screen.stat?.value ?? 0, Boolean(screen.stat))
+  if (screen.photos?.length) return <div className="card__lead card__lead--media"><Gallery photos={screen.photos} /></div>
+  if (screen.backdrop) {
+    return (
+      <div className="card__lead card__lead--media">
+        <img className="card__backdrop" src={asset(screen.backdrop.src)} alt={screen.backdrop.alt} decoding="async" />
+      </div>
+    )
+  }
+  return (
+    <div className="card__lead">
+      <p className="card__lead-tag">{screen.tag}</p>
+      {screen.stat ? (
+        <p className="card__stat">
+          <span className="card__number" aria-hidden="true">{fmt.format(shown)}{screen.stat.suffix}</span>
+          <span className="card__stat-label">
+            <span className="sr-only">{fmt.format(screen.stat.value)}{screen.stat.suffix} </span>
+            {screen.stat.label}
+          </span>
+        </p>
+      ) : screen.quote ? (
+        <figure className="card__quote">
+          <blockquote>“{screen.quote}”</blockquote>
+          {screen.quoteBy && <figcaption>— {screen.quoteBy}</figcaption>}
+        </figure>
+      ) : (
+        <p className="card__number card__number--screen" aria-hidden="true">{screenNumber(index)}</p>
+      )}
+    </div>
+  )
+}
+
+function MemoryBody({ screen, index }: { screen: Screen; index: number }) {
   return (
     <>
-      {screen.photos?.length ? <Gallery photos={screen.photos} /> : null}
-      {screen.backdrop && <img className="card__backdrop" src={asset(screen.backdrop.src)} alt={screen.backdrop.alt} decoding="async" />}
+      <Lead screen={screen} index={index} />
       <div className="card__body">
         <p className="card__eyebrow">{screenNumber(index)} · {screen.kicker}</p>
-        {screen.stat && (
-          <p className="card__stat">
-            <span className="card__number" aria-hidden="true">{fmt.format(shown)}{screen.stat.suffix}</span>
-            <span className="card__stat-label">
-              <span className="sr-only">{fmt.format(screen.stat.value)}{screen.stat.suffix} </span>
-              {screen.stat.label}
-            </span>
-          </p>
-        )}
-        {screen.quote && (
-          <figure className="card__quote">
-            <blockquote>{screen.quote}</blockquote>
-            {screen.quoteBy && <figcaption>— {screen.quoteBy}</figcaption>}
-          </figure>
-        )}
         <h2 id="card-title" className="card__title">{screen.title}</h2>
         <p className="card__context">{screen.body}</p>
         {screen.points?.length ? (
@@ -79,6 +96,9 @@ function MemoryBody({ screen, index }: { screen: Screen; index: number }) {
             ))}
           </ul>
         ) : null}
+        {screen.takeaway && (
+          <p className="card__takeaway"><span>{content.ui.takeaway}</span>{screen.takeaway}</p>
+        )}
       </div>
     </>
   )
@@ -136,7 +156,7 @@ export function MemoryCard() {
 
   return (
     <div className="card-scrim" onClick={(e) => { if (e.target === e.currentTarget) closeCard() }}>
-      <div ref={dialog} className={`card ${target.screen ? '' : 'card--year'} ${target.screen?.photos?.length || target.screen?.backdrop ? 'card--photos' : ''}`} role="dialog" aria-modal="true" aria-labelledby="card-title" style={{ '--c': color } as React.CSSProperties}>
+      <div ref={dialog} className={`card ${target.screen ? 'card--memory' : 'card--year'}`} role="dialog" aria-modal="true" aria-labelledby="card-title" style={{ '--c': color } as React.CSSProperties}>
         <button ref={closeBtn} className="card__close" onClick={closeCard} aria-label={content.ui.close}>✕</button>
         {target.screen ? <MemoryBody screen={target.screen} index={target.index} /> : <YearBody />}
       </div>

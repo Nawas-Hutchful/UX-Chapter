@@ -98,7 +98,11 @@ export function JourneyDirector() {
     const distance = facingDistance(target, aspect)
     const s = rail.sOf(activeTarget)
     const pose = rail.pose(s, distance, aspect)
-    const arrive = () => { shelf.current = { rail, s, distance, yaw: 0, pitch: 0, speed: 0 } }
+    const arrive = () => {
+      shelf.current = { rail, s, distance, yaw: 0, pitch: 0, speed: 0 }
+      const st = useWrap.getState()
+      if (st.cardOnArrive) { useWrap.setState({ cardOnArrive: false }); st.openCard() }
+    }
     const end = { camX: pose.camX, camY: pose.camY, camZ: pose.camZ, yaw: nearAngle(rig.yaw, pose.yaw), pitch: pose.pitch, fov: pose.fov }
     if (prefersReducedMotion()) { Object.assign(rig, end); arrive(); return }
     takeLook()

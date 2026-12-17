@@ -176,6 +176,7 @@ body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -1
 .card-scrim { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 16px; background: rgba(6, 5, 4, 0.55); backdrop-filter: blur(3px); animation: fade-in 0.3s ease both; }
 .card {
   position: relative; width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  overscroll-behavior: contain;
   border-radius: 22px; background: #f6f1ea; color: #17130f; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
   border-top: 6px solid var(--c); animation: card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -185,9 +186,56 @@ body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -1
 .card__eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #6c6158; }
 .card__number { display: block; margin: 0; font-family: var(--font-ui); font-weight: 600; font-variant-numeric: tabular-nums; font-size: clamp(64px, 14vw, 120px); line-height: 1; letter-spacing: -0.03em; }
 .card__context { margin: 0; color: #4f463f; font-size: 16px; line-height: 1.55; }
+
+/* A memory card fills about two thirds of the screen: a big lead panel and the story beside it */
+.card--memory {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  width: min(65vw, 1240px); min-height: min(65vh, 820px); max-height: calc(100vh - 48px);
+  overflow: hidden; border-top-width: 8px;
+}
+.card--memory .card__body { overflow: auto; overscroll-behavior: contain; padding: clamp(28px, 3.4vw, 52px) clamp(26px, 3.4vw, 52px) clamp(28px, 3vw, 44px); }
+.card--memory .card__title { font-size: clamp(28px, 2.9vw, 48px); margin: 12px 0 16px; }
+.card--memory .card__context { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; }
+.card--memory .card__points { gap: 16px; margin-top: 24px; }
+.card--memory .card__points li { font-size: clamp(15px, 1.1vw, 17px); padding-left: 16px; }
+.card--memory .card__points strong { font-size: clamp(15px, 1.15vw, 18px); margin-bottom: 2px; }
+.card__lead {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  min-height: 0; padding: clamp(28px, 3.6vw, 56px); overflow: hidden;
+  background: radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--c) 30%, transparent), transparent 60%), #17130f;
+  color: #f6f1ea;
+}
+.card__lead::after { content: ''; position: absolute; inset: auto 0 0 0; height: 6px; background: var(--c); }
+.card__lead-tag { position: absolute; top: clamp(22px, 2.6vw, 36px); left: clamp(28px, 3.6vw, 56px); margin: 0; font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--c); }
+.card__lead .card__number { color: var(--c); font-size: clamp(96px, 13vw, 220px); }
+.card__lead .card__number--screen { color: transparent; -webkit-text-stroke: 2px var(--c); }
+.card__lead .card__stat-label { margin-top: 10px; font-size: clamp(16px, 1.4vw, 22px); color: #e8dfd3; }
+.card__lead .card__quote { margin: 0; padding-left: 0; border-left: 0; }
+.card__lead .card__quote blockquote { font-family: var(--font-carve); font-size: clamp(28px, 3vw, 50px); line-height: 1.15; color: #fff; }
+.card__lead .card__quote figcaption { margin-top: 16px; font-size: clamp(13px, 1vw, 15px); color: var(--c); }
+.card__lead--media { padding: 0; background: #0e0d0c; }
+.card__lead--media::after { display: none; }
+.card__lead--media .gallery { display: flex; flex-direction: column; height: 100%; }
+.card__lead--media .gallery__main { flex: 1 1 auto; min-height: 0; height: 100%; aspect-ratio: auto; }
+.card__lead--media .card__backdrop { height: 100%; aspect-ratio: auto; }
+.card__lead--media .gallery__thumbs { flex: 0 0 auto; overflow-y: hidden; }
+.card__takeaway {
+  margin: 28px 0 0; padding: 18px 20px; border-radius: 14px; background: color-mix(in srgb, var(--c) 14%, #fff);
+  font-size: clamp(16px, 1.25vw, 19px); font-weight: 600; line-height: 1.45; color: #17130f;
+}
+.card__takeaway span { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: #6c6158; }
+/* Narrower windows: the lead goes on top and the whole card scrolls */
+@media (max-width: 900px) {
+  .card--memory { display: block; width: min(640px, 100%); min-height: 0; overflow: auto; }
+  .card--memory .card__body { overflow: visible; }
+  .card__lead { min-height: 260px; }
+  .card__lead--media { min-height: 0; }
+  .card__lead--media .gallery__main { aspect-ratio: 4 / 3; height: auto; }
+  .card__lead--media .card__backdrop { aspect-ratio: 5 / 3; height: auto; }
+}
 .card__close {
   position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
-  border: 0; background: rgba(23, 19, 15, 0.7); color: #fff; cursor: pointer; font-size: 15px;
+  z-index: 2; border: 0; background: rgba(23, 19, 15, 0.7); color: #fff; cursor: pointer; font-size: 15px;
 }
 .card__close:hover { background: #17130f; }
 .card__close:focus-visible { outline-color: var(--c); }
@@ -200,7 +248,8 @@ body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -1
 .memory-nav__year { margin-left: 6px; padding-left: 6px; border-left: 1px solid rgba(245, 239, 230, 0.18); }
 
 /* The year card on the wall screen */
-.card--year { max-width: min(760px, 94vw); }
+.card--year { width: min(65vw, 1100px); min-height: min(65vh, 760px); max-width: 94vw; }
+@media (max-width: 900px) { .card--year { width: min(760px, 100%); min-height: 0; } }
 .card__title { margin: 10px 0 10px; font-family: var(--font-carve); font-size: clamp(26px, 4vw, 40px); line-height: 1.1; }
 .card__body--year { padding-top: 26px; }
 .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px 20px; margin: 20px 0 0; padding: 0; list-style: none; }
@@ -229,7 +278,6 @@ body.is-over-target .crosshair { width: 22px; height: 22px; margin: -11px 0 0 -1
 .card__points { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
 .card__points li { padding-left: 14px; border-left: 3px solid var(--c); font-size: 15px; line-height: 1.5; color: #4f463f; }
 .card__points strong { display: block; color: #17130f; font-size: 15px; }
-.card--photos { width: min(620px, 100%); }
 .gallery { background: #0e0d0c; }
 .card__backdrop { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: left center; background: #f4f4f4; }
 .gallery__main { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #0e0d0c; }
