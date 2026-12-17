@@ -72,13 +72,16 @@ function usePixelRatio(budget: number) {
 }
 
 /**
- * Hover and clicks on the screens: from the pointer as usual, but from the crosshair in the
- * middle of the view while the mouse is captured for looking around.
+ * Hover and clicks on the screens: with a mouse in the hall, from the crosshair in the middle of
+ * the view (moving the mouse turns the view, so the cursor itself can't be used to point); with a
+ * finger, from where you tap; anywhere else, from the pointer as usual.
  */
+const MOUSE_AIM = new Set(['hallway', 'facing', 'returning'])
 const aimEvents: typeof events = (store) => ({
   ...events(store),
-  compute(event: { offsetX: number; offsetY: number }, state: RootState) {
-    if (isLocked()) state.pointer.set(0, 0)
+  compute(event: { offsetX: number; offsetY: number; pointerType?: string }, state: RootState) {
+    const mouse = !event.pointerType || event.pointerType === 'mouse'
+    if (isLocked() || (mouse && MOUSE_AIM.has(useWrap.getState().phase))) state.pointer.set(0, 0)
     else state.pointer.set((event.offsetX / state.size.width) * 2 - 1, -(event.offsetY / state.size.height) * 2 + 1)
     state.raycaster.setFromCamera(state.pointer, state.camera)
   },

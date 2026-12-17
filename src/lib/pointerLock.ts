@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isTouch } from './useTouch'
 
 /**
  * First-person mouse look: the scene captures the mouse (pointer lock), so moving it turns
@@ -22,6 +23,11 @@ export function lockLook() {
   } catch {
     /* refused, e.g. right after Esc: the next click tries again */
   }
+}
+
+/** After a button that leads back into the room: carry on looking around with the mouse (not on touch screens). */
+export function lookAgain() {
+  if (!isTouch()) lockLook()
 }
 
 /** Give the mouse back, e.g. so a memory card's buttons can be clicked. */

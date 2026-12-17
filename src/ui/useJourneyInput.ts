@@ -21,10 +21,11 @@ const KEEP_LOCK = new Set<Phase>(['hallway', 'facing', 'returning', 'doorOpening
 
 /**
  * Keyboard, mouse and touch. At the closed door, scrolling, a swipe up or W/↑/Space opens it.
- * In the hall: WASD or the arrow keys walk (A and D step sideways); the mouse looks around
- * first-person style once a click has captured it (all the way round while walking, half way
- * round at the shelf); on touch screens a one-finger drag looks around; the wheel steps forward
- * and back; Esc steps back from the shelf or closes a memory (and gives the mouse back).
+ * In the hall: WASD or the arrow keys walk (A and D step sideways); moving the mouse looks around
+ * first-person style straight away (all the way round while walking, half way round at the shelf).
+ * Any click on the scene, or a button that leads back to looking, also captures the mouse so it can
+ * keep turning with no screen edge in the way. On touch screens a one-finger drag looks around; the
+ * wheel steps forward and back; Esc steps back from the shelf or closes a memory (and gives the mouse back).
  */
 export function useJourneyInput() {
   useEffect(() => {
@@ -69,17 +70,17 @@ export function useJourneyInput() {
       // (At the door, a swipe that starts on the door itself counts too.)
       const onScene = e.target instanceof HTMLCanvasElement || (e.target as HTMLElement).classList?.contains('door-hit')
       if (!onScene) return
-      if (e.pointerType === 'mouse') {
-        // A click on the scene captures the mouse for looking around.
-        if (e.button === 0 && looking() && !isLocked()) lockLook()
-        return
-      }
+      // A mouse click is handled on 'click' (below), after the scene has picked what was under the cursor.
+      if (e.pointerType === 'mouse') return
       if (drag) return
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, startY: e.clientY }
     }
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') {
-        if (!isLocked() || !looking()) return
+        if (!looking()) return
+        // Before the mouse is captured it still turns the view, but only while it is over the scene,
+        // so reaching for a button or the nav doesn't swing the room around.
+        if (!isLocked() && !(e.target instanceof HTMLCanvasElement)) return
         controls.lookX += Math.max(-MAX_STEP, Math.min(MAX_STEP, e.movementX)) * MOUSE_LOOK
         controls.lookY += Math.max(-MAX_STEP, Math.min(MAX_STEP, e.movementY)) * MOUSE_LOOK
         return
@@ -94,6 +95,12 @@ export function useJourneyInput() {
       if (looking()) { controls.lookX += dx * touchLook(); controls.lookY += dy * touchLook() }
     }
     const onPointerUp = (e: PointerEvent) => { if (drag && e.pointerId === drag.id) drag = null }
+    // A click on the scene captures the mouse. This runs after the scene's own click handling, so a
+    // first click on a screen picks the screen under the cursor rather than the middle of the view.
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || !(e.target instanceof HTMLCanvasElement) || isTouch()) return
+      if (looking() || useWrap.getState().phase === 'returning') lockLook()
+    }
 
     // Esc while the mouse is captured: the browser gives the mouse back and may keep the key
     // press to itself, so at the shelf treat losing the mouse as Esc and step back.
@@ -116,6 +123,7 @@ export function useJourneyInput() {
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('click', onClick)
     window.addEventListener('pointercancel', onPointerUp)
     window.addEventListener('blur', onBlur)
     document.addEventListener('pointerlockchange', onLockChange)
@@ -127,6 +135,7 @@ export function useJourneyInput() {
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('click', onClick)
       window.removeEventListener('pointercancel', onPointerUp)
       window.removeEventListener('blur', onBlur)
       document.removeEventListener('pointerlockchange', onLockChange)
