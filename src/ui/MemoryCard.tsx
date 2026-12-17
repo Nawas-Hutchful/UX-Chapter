@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { asset, content, type Screen } from '../content'
-import { memoryCardDataUrl } from '../lib/memoryCards'
+import { asset, content, screenNumber, type Photo, type Screen } from '../content'
 import { prefersReducedMotion } from '../lib/useReducedMotion'
 import { TARGETS } from '../scene/layout'
 import { useWrap } from '../state/store'
@@ -22,26 +21,70 @@ function useCountUp(target: number, run: boolean) {
   return shown
 }
 
+/** The meetup photos: one big, with a row of small ones to switch between them. */
+function Gallery({ photos }: { photos: Photo[] }) {
+  const [shown, setShown] = useState(0)
+  const photo = photos[shown]
+  return (
+    <div className="gallery">
+      <img className="gallery__main" src={asset(photo.src)} alt={photo.alt} decoding="async" />
+      {photos.length > 1 && (
+        <div className="gallery__thumbs">
+          {photos.map((p, i) => (
+            <button
+              key={p.src}
+              className={`gallery__thumb ${i === shown ? 'is-current' : ''}`}
+              onClick={() => setShown(i)}
+              aria-label={`${content.ui.showPhoto} ${i + 1} / ${photos.length}`}
+              aria-pressed={i === shown}
+            >
+              <img src={asset(p.thumb)} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function MemoryBody({ screen, index }: { screen: Screen; index: number }) {
-  const shown = useCountUp(screen.stat.value, true)
-  const image = useMemo(() => (screen.photo ? asset(screen.photo) : memoryCardDataUrl(screen, index)), [screen, index])
+  const shown = useCountUp(screen.stat?.value ?? 0, Boolean(screen.stat))
   return (
     <>
-      <img className="card__photo" src={image} alt={screen.alt} />
+      {screen.photos?.length ? <Gallery photos={screen.photos} /> : null}
+      {screen.backdrop && <img className="card__backdrop" src={asset(screen.backdrop.src)} alt={screen.backdrop.alt} decoding="async" />}
       <div className="card__body">
-        <p className="card__eyebrow">{screen.month} · {screen.theme}</p>
-        <p className="card__number" aria-hidden="true">{fmt.format(shown)}{screen.stat.suffix}</p>
-        <h2 id="card-title" className="card__label">
-          <span className="sr-only">{fmt.format(screen.stat.value)}{screen.stat.suffix} </span>
-          {screen.stat.label}
-        </h2>
-        <p className="card__context">{screen.stat.context}</p>
+        <p className="card__eyebrow">{screenNumber(index)} · {screen.kicker}</p>
+        {screen.stat && (
+          <p className="card__stat">
+            <span className="card__number" aria-hidden="true">{fmt.format(shown)}{screen.stat.suffix}</span>
+            <span className="card__stat-label">
+              <span className="sr-only">{fmt.format(screen.stat.value)}{screen.stat.suffix} </span>
+              {screen.stat.label}
+            </span>
+          </p>
+        )}
+        {screen.quote && (
+          <figure className="card__quote">
+            <blockquote>{screen.quote}</blockquote>
+            {screen.quoteBy && <figcaption>— {screen.quoteBy}</figcaption>}
+          </figure>
+        )}
+        <h2 id="card-title" className="card__title">{screen.title}</h2>
+        <p className="card__context">{screen.body}</p>
+        {screen.points?.length ? (
+          <ul className="card__points">
+            {screen.points.map((p) => (
+              <li key={p.label}><strong>{p.label}</strong> {p.text}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </>
   )
 }
 
-/** The wall screen's card: every memory's number at once. */
+/** The wall screen's card: every moment of the year at once. */
 function YearBody() {
   return (
     <div className="card__body card__body--year">
@@ -49,11 +92,11 @@ function YearBody() {
       <h2 id="card-title" className="card__title">{content.display.title}</h2>
       <p className="card__context">{content.display.subtitle}</p>
       <ul className="year-grid">
-        {content.screens.map((s) => (
+        {content.screens.map((s, i) => (
           <li key={s.id} style={{ '--c': s.color } as React.CSSProperties}>
-            <span className="year-grid__number">{fmt.format(s.stat.value)}{s.stat.suffix}</span>
-            <span className="year-grid__label">{s.stat.label}</span>
-            <span className="year-grid__month">{s.month} · {s.theme}</span>
+            <span className="year-grid__number">{screenNumber(i)}</span>
+            <span className="year-grid__label">{s.title}</span>
+            <span className="year-grid__month">{s.kicker}</span>
           </li>
         ))}
       </ul>
@@ -61,7 +104,7 @@ function YearBody() {
   )
 }
 
-/** The memory behind a screen: photo, a number that counts up, a label and one line of context. */
+/** The memory behind a screen: its photos, stat (counting up) or quote, title, story and list. */
 export function MemoryCard() {
   const phase = useWrap((s) => s.phase)
   const active = useWrap((s) => s.activeTarget)
@@ -93,7 +136,7 @@ export function MemoryCard() {
 
   return (
     <div className="card-scrim" onClick={(e) => { if (e.target === e.currentTarget) closeCard() }}>
-      <div ref={dialog} className={`card ${target.screen ? '' : 'card--year'}`} role="dialog" aria-modal="true" aria-labelledby="card-title" style={{ '--c': color } as React.CSSProperties}>
+      <div ref={dialog} className={`card ${target.screen ? '' : 'card--year'} ${target.screen?.photos?.length || target.screen?.backdrop ? 'card--photos' : ''}`} role="dialog" aria-modal="true" aria-labelledby="card-title" style={{ '--c': color } as React.CSSProperties}>
         <button ref={closeBtn} className="card__close" onClick={closeCard} aria-label={content.ui.close}>✕</button>
         {target.screen ? <MemoryBody screen={target.screen} index={target.index} /> : <YearBody />}
       </div>

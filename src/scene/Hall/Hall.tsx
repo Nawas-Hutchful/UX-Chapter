@@ -1,16 +1,23 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, Lightformer, MeshReflectorMaterial, RoundedBox } from '@react-three/drei'
+import { Environment, Lightformer, MeshReflectorMaterial, RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
-import { content } from '../../content'
-import { drawMemoryCard } from '../../lib/memoryCards'
+import { asset, content } from '../../content'
 import { drawYearDisplay } from '../../lib/yearDisplay'
 import { ALCOVE, COUNTER, COUNTER_PATH, DISPLAY, DISPLAY_INDEX, EXIT, HALL, PLATFORM_Y, TARGETS } from '../layout'
 import { BLACK_WALL, CEILING, DARK_METAL, GOLD, LED, LED_SOFT, woodTexture } from './materials'
 import { extrudeOutline, ribbon, strip, sweptBox } from './geometry'
 import { Tablet, targetGlow, useTargetEvents } from './Tablet'
+import { useWrap, type Phase } from '../../state/store'
+
+/** Phases where the hall cannot be seen (the door is shut, or the end screen is up). */
+const HALL_HIDDEN = new Set<Phase>(['doorClosed', 'end'])
 
 const LOW_CEILING = 3.9
+
+/** The framed prints in the alcove: the small copies of the first four photos in the content file. */
+const PRINT = { w: 0.54, h: 0.42 }
+const PRINT_PHOTOS = content.screens.flatMap((s) => s.photos ?? []).slice(0, 4).map((p) => asset(p.thumb))
 
 /** The wood soffit's line across the ceiling: in from the right, over the alcove, along the back. */
 const SOFFIT: [number, number][] = [
@@ -32,6 +39,7 @@ function Spot({ from, to, color = '#fff1df', intensity = 90, angle = 0.5 }: { fr
 }
 
 function Shell() {
+  const reflections = useWrap((s) => s.quality === 'high')
   const backWall = useMemo(() => extrudeOutline((s) => {
     const x0 = EXIT.x - EXIT.w / 2
     const x1 = EXIT.x + EXIT.w / 2
@@ -51,22 +59,22 @@ function Shell() {
       <mesh position={[0, HALL.height, -HALL.depth / 2]} rotation-x={Math.PI / 2} material={CEILING}>
         <planeGeometry args={[HALL.maxX - HALL.minX, HALL.depth]} />
       </mesh>
-      {/* Satin dark floor with soft reflections */}
+      {/* Satin dark floor: soft reflections on capable machines, a plain satin finish otherwise */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.001, -HALL.depth / 2 - 0.1]}>
         <planeGeometry args={[HALL.maxX - HALL.minX, HALL.depth - 0.2]} />
-        <MeshReflectorMaterial
+        {reflections ? <MeshReflectorMaterial
           color="#2a2826"
           roughness={0.72}
           metalness={0.15}
           mirror={0.45}
           blur={[700, 260]}
-          resolution={512}
+          resolution={256}
           mixBlur={1.4}
           mixStrength={3.2}
           depthScale={0.8}
           minDepthThreshold={0.25}
           maxDepthThreshold={1.4}
-        />
+        /> : <meshStandardMaterial color="#2a2826" roughness={0.5} metalness={0.2} envMapIntensity={0.8} />}
       </mesh>
       {/* The lit line curving across the floor */}
       <mesh geometry={strip([[-2.4, -0.4], [0.4, -3.2], [3.1, -6.2], [4.8, -10.0], [5.3, -14.9]], 0.006, 0.009)} material={LED_SOFT} />
@@ -168,12 +176,19 @@ function Alcove({ wood }: { wood: THREE.Texture }) {
     }
   }, [wood])
 
-  // Small framed prints on the alcove's back wall.
-  const prints = useMemo(() => content.screens.slice(0, 4).map((s, i) => {
-    const t = new THREE.CanvasTexture(drawMemoryCard(s, i + 3))
+  // Small framed prints of the meetup photos on the alcove's back wall, cropped to fill.
+  const photos = useTexture(PRINT_PHOTOS)
+  const prints = useMemo(() => photos.map((src) => {
+    const t = src.clone()
     t.colorSpace = THREE.SRGBColorSpace
+    const img = t.image as { width: number; height: number }
+    const aspect = img.width / img.height
+    const want = PRINT.w / PRINT.h
+    if (aspect > want) { t.repeat.set(want / aspect, 1); t.offset.set((1 - want / aspect) / 2, 0) }
+    else { t.repeat.set(1, aspect / want); t.offset.set(0, (1 - aspect / want) / 2) }
+    t.needsUpdate = true
     return t
-  }), [])
+  }), [photos])
   useEffect(() => () => prints.forEach((t) => t.dispose()), [prints])
 
   const backX = ALCOVE.wallX - 0.25 - ALCOVE.depth
@@ -193,8 +208,8 @@ function Alcove({ wood }: { wood: THREE.Texture }) {
 
       {prints.map((t, i) => (
         <group key={i} position={[backX + 0.02, 2.15, -5.4 - i * 1.75]} rotation-y={Math.PI / 2}>
-          <mesh position-z={-0.01}><boxGeometry args={[0.62, 0.5, 0.02]} /><meshStandardMaterial color="#1a1a1a" /></mesh>
-          <mesh position-z={0.002}><planeGeometry args={[0.54, 0.42]} /><meshStandardMaterial map={t} roughness={0.6} /></mesh>
+          <mesh position-z={-0.01}><boxGeometry args={[PRINT.w + 0.08, PRINT.h + 0.08, 0.02]} /><meshStandardMaterial color="#1a1a1a" /></mesh>
+          <mesh position-z={0.002}><planeGeometry args={[PRINT.w, PRINT.h]} /><meshStandardMaterial map={t} roughness={0.6} /></mesh>
         </group>
       ))}
 
@@ -359,8 +374,21 @@ export function Hall() {
   const wood = useMemo(() => woodTexture(4), [])
   useEffect(() => () => wood.dispose(), [wood])
 
+  // Behind the shut door the hall still costs a full draw (and a reflection pass) every
+  // frame, so hide its meshes then. Lights stay on: changing the light count would make
+  // three.js recompile the door's shaders, a hitch right as it opens.
+  const root = useRef<THREE.Group>(null)
+  useEffect(() => {
+    const apply = (phase: Phase) => {
+      const show = !HALL_HIDDEN.has(phase)
+      root.current?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.visible = show })
+    }
+    apply(useWrap.getState().phase)
+    return useWrap.subscribe((s, prev) => { if (s.phase !== prev.phase) apply(s.phase) })
+  }, [])
+
   return (
-    <group>
+    <group ref={root}>
       {/* Soft image-based light for believable reflections on the floor, wood and chairs */}
       <Environment resolution={256} frames={1} environmentIntensity={0.5}>
         <Lightformer form="ring" intensity={2.2} color="#fff4e6" position={[3, 4.9, -8.5]} rotation-x={Math.PI / 2} scale={[5, 5, 1]} />

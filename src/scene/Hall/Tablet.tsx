@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
-import { drawMemoryCard } from '../../lib/memoryCards'
+import { asset } from '../../content'
+import { drawScreenTile } from '../../lib/screenTiles'
 import { useWrap } from '../../state/store'
 import { COUNTER, PLATFORM_Y, TABLET, type Target } from '../layout'
 import { rig } from '../rig'
@@ -43,12 +44,25 @@ export function Tablet({ target }: { target: Target }) {
   const screen = useRef<THREE.MeshBasicMaterial>(null)
   const events = useTargetEvents(target.index)
   const map = useMemo(() => {
-    const t = new THREE.CanvasTexture(drawMemoryCard(target.screen!, target.index))
+    const t = new THREE.CanvasTexture(drawScreenTile(target.screen!, target.index))
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 8
     return t
   }, [target])
   useEffect(() => () => map.dispose(), [map])
+  // A photo or backdrop screen redraws once its (small) image has loaded.
+  useEffect(() => {
+    const src = target.screen?.photos?.[0]?.thumb ?? target.screen?.backdrop?.src
+    if (!src) return
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      map.image = drawScreenTile(target.screen!, target.index, img)
+      map.needsUpdate = true
+    }
+    img.src = asset(src)
+    return () => { img.onload = null }
+  }, [map, target])
 
   useFrame((_, dt) => {
     if (!screen.current) return

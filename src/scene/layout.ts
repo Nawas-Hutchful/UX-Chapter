@@ -118,9 +118,9 @@ export interface Target {
   fov: number
 }
 
-/** The 8 tablets, spread along the counter, each facing the room. */
+/** The tablets (one per screen in the content file), spread along the counter, each facing the room. */
 const SCREEN_TARGETS: Target[] = content.screens.map((screen, index) => {
-  const u = 0.1 + (index / Math.max(1, content.screens.length - 1)) * 0.82
+  const u = 0.08 + (index / Math.max(1, content.screens.length - 1)) * 0.86
   const p = COUNTER_PATH.getPointAt(u)
   const t = COUNTER_PATH.getTangentAt(u)
   // The horizontal normal that points out of the alcove, toward the room (+x side).

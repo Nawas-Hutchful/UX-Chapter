@@ -1,23 +1,25 @@
 import raw from './wrap-2026.json'
 
-export interface Stat { value: number; suffix: string; label: string; context: string }
-export interface Station {
-  id: string
-  month: string
-  theme: string
-  color: string
-  object: string
-  stat: Stat
-  photo: string | null
-}
-/** A tablet on the memory-lab counter: one memory each. */
+export interface Stat { value: number; suffix: string; label: string }
+export interface Photo { src: string; thumb: string; alt: string }
+export interface Point { label: string; text: string }
+/** A screen on the memory-lab counter: one moment of the year each. */
 export interface Screen {
   id: string
-  month: string
-  theme: string
+  /** Short name for the nav. */
+  tag: string
+  kicker: string
+  title: string
   color: string
-  stat: Stat
-  photo: string | null
+  body: string
+  stat?: Stat
+  quote?: string
+  quoteBy?: string
+  points?: Point[]
+  photos?: Photo[]
+  /** A full-bleed image behind the screen and at the top of its card. */
+  backdrop?: { src: string; alt: string }
+  /** Describes the image drawn on the screen itself. */
   alt: string
 }
 export interface Memory { src: string; alt: string }
@@ -27,15 +29,17 @@ export interface WrapContent {
   chapterName: string
   door: { entry: DoorText; exit: DoorText }
   hint: string
-  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'useExit' | 'yearLabel' | 'replay', string>
+  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'useExit' | 'yearLabel' | 'replay' | 'showPhoto', string>
   memories: Memory[]
-  stations: Station[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }
   credits: string[]
 }
 
 export const content = raw as WrapContent
+
+/** "01" … "09": a screen's number on the shelf. */
+export const screenNumber = (i: number) => String(i + 1).padStart(2, '0')
 
 /** Resolve a public asset path against Vite's base (`/UX-Chapter/` on Pages). */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`

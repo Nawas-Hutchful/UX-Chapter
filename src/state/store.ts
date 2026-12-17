@@ -5,6 +5,17 @@ import { create } from 'zustand'
  * phase allows. `hallway` = walking the hall; `facing` = stepped up to a screen;
  * `card` = its memory is open; `exiting` → `end` = walking out through the exit.
  */
+/** Rendering quality: 'low' drops the floor reflections, antialiasing and pixel ratio. */
+export type Quality = 'high' | 'low'
+
+/** Start low on phones, tablets and small machines; the frame-rate monitor can still lower it later. */
+function initialQuality(): Quality {
+  if (typeof navigator === 'undefined') return 'high'
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  return coarse || memory <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 ? 'low' : 'high'
+}
+
 export type Phase =
   | 'loading' | 'intro' | 'doorClosed' | 'doorOpening' | 'doorClosing'
   | 'hallway' | 'facing' | 'card' | 'returning' | 'exiting' | 'end'
@@ -21,6 +32,8 @@ interface WrapState {
   nearTarget: number
   /** Whether you are close enough to the exit to use it. */
   nearExit: boolean
+  quality: Quality
+  setQuality: (q: Quality) => void
   setAssetsReady: () => void
   startIntro: () => void
   requestSkip: () => void
@@ -52,6 +65,8 @@ export const useWrap = create<WrapState>((set, get) => ({
   activeTarget: -1,
   nearTarget: -1,
   nearExit: false,
+  quality: initialQuality(),
+  setQuality: (quality) => { if (get().quality !== quality) set({ quality }) },
   setAssetsReady: () => set({ assetsReady: true }),
   startIntro: () => set((s) => ({ phase: 'intro', introRun: s.introRun + 1, skipRequested: false, activeTarget: -1, nearExit: false })),
   requestSkip: () => set({ skipRequested: true }),
