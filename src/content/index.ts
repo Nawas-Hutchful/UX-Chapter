@@ -19,6 +19,8 @@ export interface Screen {
   photos?: Photo[]
   /** A full-bleed image behind the screen and at the top of its card. */
   backdrop?: { src: string; alt: string }
+  /** One line to leave with, shown at the foot of the card. */
+  takeaway?: string
   /** Describes the image drawn on the screen itself. */
   alt: string
 }
@@ -31,7 +33,7 @@ export interface WrapContent {
   hint: string
   /** The door hint on touch screens. */
   hintTouch: string
-  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'yearLabel' | 'replay' | 'showPhoto' | 'shelfHint' | 'shelfHintFree' | 'shelfHintTouch' | 'lookPrompt', string>
+  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'yearLabel' | 'replay' | 'showPhoto' | 'shelfHint' | 'shelfHintFree' | 'shelfHintTouch' | 'lookPrompt' | 'takeaway', string>
   memories: Memory[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }

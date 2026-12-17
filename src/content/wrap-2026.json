@@ -28,9 +28,10 @@
     "replay": "Replay the year",
     "showPhoto": "Show photo",
     "walkHintTouch": "Use the stick to walk · drag to look around · tap a screen to step up",
-    "shelfHint": "A and D or ← → to move along the shelf · move the mouse to look around · Esc to step back",
-    "shelfHintFree": "Click the scene to look around · A and D or ← → to move along the shelf · Esc to step back",
-    "shelfHintTouch": "Use the stick to move along the shelf · drag to look around"
+    "shelfHint": "A and D or ← → to move along the shelf · move the mouse to look around · click any screen to open it · Esc to step back",
+    "shelfHintFree": "Click the scene to look around · A and D or ← → to move along the shelf · click any screen to open it · Esc to step back",
+    "shelfHintTouch": "Use the stick to move along the shelf · drag to look around · tap any screen to open it",
+    "takeaway": "The takeaway"
   },
   "memories": [],
   "credits": [
@@ -49,6 +50,21 @@
         "label": "chapter meetings"
       },
       "body": "Two a month, like clockwork. Cameras on, coffee in hand, ideas on the table. Seventeen times we pulled up, swapped notes and left a little sharper than we came. Consistency? We’ve heard of it.",
+      "points": [
+        {
+          "label": "We pulled up",
+          "text": "Seventeen sessions, two a month, through busy sprints and quiet weeks alike."
+        },
+        {
+          "label": "We swapped notes",
+          "text": "What worked on our projects, what didn’t, and what we’d try differently next time."
+        },
+        {
+          "label": "We left sharper",
+          "text": "Most sessions sent someone back to their project with a new idea or a better way to do it."
+        }
+      ],
+      "takeaway": "Showing up is the habit that made everything else on this shelf possible.",
       "alt": "17 chapter meetings, two a month"
     },
     {
@@ -60,6 +76,21 @@
       "quote": "Stephens, do you have something to add…?",
       "quoteBy": "Vanessa, pretty much every meeting",
       "body": "You could set your watch by it. Just when a meeting looked like it was wrapping up, here it came. Stephens, consider yourself officially on the record.",
+      "points": [
+        {
+          "label": "The setup",
+          "text": "The agenda is done and the goodbyes are loading…"
+        },
+        {
+          "label": "The line",
+          "text": "…and here comes the question everyone saw coming."
+        },
+        {
+          "label": "The point",
+          "text": "One more question meant one more chance for a quiet idea to make it onto the table."
+        }
+      ],
+      "takeaway": "Leaving room for one more voice is how a good meeting stays good.",
       "alt": "Vanessa’s catchphrase: Stephens, do you have something to add?"
     },
     {
@@ -69,6 +100,21 @@
       "title": "Elliott & Raph’s Godfather line",
       "color": "#8E44FF",
       "body": "Every chapter needs a running joke, and Elliott and Raph gave us ours. One line, delivered with full Godfather energy, and suddenly it belonged to all of us. If you know, you know. If you don’t, ask them for the encore.",
+      "points": [
+        {
+          "label": "The origin",
+          "text": "Elliott and Raph, one line, full Godfather delivery."
+        },
+        {
+          "label": "The spread",
+          "text": "Before long the whole chapter was quoting it back to them."
+        },
+        {
+          "label": "The rule",
+          "text": "If you know, you know. If you don’t, ask them for the encore."
+        }
+      ],
+      "takeaway": "Inside jokes are how a group of designers turns into a crew.",
       "alt": "Elliott and Raph’s Godfather line"
     },
     {
@@ -96,7 +142,8 @@
           "text": "Getting it out of the library and into every file. More on that on the next screen."
         }
       ],
-      "body": "Some conversations came up once. These came up every single time.",
+      "body": "Some conversations came up once. These came up every single time, and each one nudged how we work.",
+      "takeaway": "Roles, tools and systems kept changing. The habit of talking it through didn’t.",
       "alt": "Three topics that stuck with us"
     },
     {
@@ -106,6 +153,21 @@
       "title": "Design system adoption",
       "color": "#2BD96B",
       "body": "Fewer one-off buttons, more shared building blocks. We pushed the design system out of “nice idea” territory and into everyday work, so it’s the first thing teams reach for, not the last.",
+      "points": [
+        {
+          "label": "From the library into the files",
+          "text": "Shared components moved out of the library and into everyday project files."
+        },
+        {
+          "label": "Fewer one-offs",
+          "text": "Reach for the shared button or form field first, and draw a new one only when it’s really needed."
+        },
+        {
+          "label": "One language",
+          "text": "When design and development name things the same way, handoff needs less translating."
+        }
+      ],
+      "takeaway": "A design system only works when people use it. This year we put ours to work.",
       "alt": "Design system adoption"
     },
     {
@@ -129,6 +191,7 @@
         }
       ],
       "body": "A chapter is only as good as its people. Ours showed up in every way possible.",
+      "takeaway": "Thank you to everyone who shared, built and owned something this year.",
       "alt": "The habit keepers, the builders and the owners"
     },
     {
@@ -165,6 +228,21 @@
           "alt": "The chapter chatting and joking around under the arch"
         }
       ],
+      "points": [
+        {
+          "label": "Matching tees",
+          "text": "One look, one chapter."
+        },
+        {
+          "label": "Shoulders down",
+          "text": "After a year of video calls, we finally met in full."
+        },
+        {
+          "label": "Big energy",
+          "text": "Laughs, group photos and the kind of conversations that never happen on a call."
+        }
+      ],
+      "takeaway": "It hits different in person. Here’s to the next one.",
       "alt": "Chapter week meetup photos"
     },
     {
@@ -174,11 +252,26 @@
       "title": "A design system that helps teams ship faster",
       "color": "#3A8BFF",
       "body": "Our headline project of the year. Shared components and a shared language mean less back-and-forth between design and build, so teams spend less time rebuilding the basics and more time shipping things people love.",
-      "alt": "Major chapter project: a design system that helps teams ship faster",
       "backdrop": {
         "src": "photos/design-system/unified-experience-design.webp",
         "alt": "Cover of the AmaliTech Unified Experience Design system, with pages for colors, tags and buttons"
-      }
+      },
+      "points": [
+        {
+          "label": "Shared components",
+          "text": "Colors, tags, buttons and the rest: built once, used everywhere."
+        },
+        {
+          "label": "A shared language",
+          "text": "Design and build talk about the same things in the same words."
+        },
+        {
+          "label": "Ship faster",
+          "text": "Less time rebuilding the basics, more time on what makes each product different."
+        }
+      ],
+      "takeaway": "Build the basics once, so every team can build something better on top.",
+      "alt": "Major chapter project: a design system that helps teams ship faster"
     },
     {
       "id": "qa",
@@ -187,6 +280,21 @@
       "title": "Design + Dev, now with QA",
       "color": "#8EDB2B",
       "body": "The designer–developer duo became a trio. Teaming up with the QA chapter brought quality into the conversation earlier: fewer surprises at the finish line, more wins we all share.",
+      "points": [
+        {
+          "label": "Design",
+          "text": "Shapes the experience and how it should feel."
+        },
+        {
+          "label": "Development",
+          "text": "Brings it to life and makes it work."
+        },
+        {
+          "label": "QA",
+          "text": "Makes sure it holds up, now from the first conversation, not just the last."
+        }
+      ],
+      "takeaway": "Quality isn’t a gate at the end. It’s a conversation from the first sketch.",
       "alt": "Collaboration with the QA chapter"
     }
   ],
