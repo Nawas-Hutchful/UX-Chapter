@@ -3,14 +3,14 @@ import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { asset, content } from '../../content'
-import { drawMemoryCard } from '../../lib/memoryCards'
+import { drawScreenTile } from '../../lib/screenTiles'
 import { FlashLimiter } from '../../lib/flashLimiter'
 import { useWrap } from '../../state/store'
 import { introFrameZ } from '../layout'
 import { rig } from '../rig'
 
 const FRAME_W = 0.95
-const FRAME_H = 0.74
+const FRAME_H = 0.68
 const BASE = 0.82
 /** Rise 30 ms, then decay: the whole flash is over in ~150 ms. */
 const flashCurve = (ms: number) => (ms < 0 ? 0 : ms < 30 ? ms / 30 : Math.exp(-(ms - 30) / 45))
@@ -36,13 +36,13 @@ function useSlots(count: number) {
   }, [count])
 }
 
-/** Placeholder textures drawn from the stations, January nearest the door. */
+/** Textures drawn from the memory-lab screens, the first one nearest the door. */
 function useGeneratedTextures(count: number) {
   const textures = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
-        const st = content.stations[Math.floor((i / count) * content.stations.length)]
-        const t = new THREE.CanvasTexture(drawMemoryCard(st, i))
+        const n = i % content.screens.length
+        const t = new THREE.CanvasTexture(drawScreenTile(content.screens[n], n))
         t.colorSpace = THREE.SRGBColorSpace
         t.anisotropy = 4
         return t

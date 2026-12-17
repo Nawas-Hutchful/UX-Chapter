@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { asset, content } from '../content'
-import { memoryCardDataUrl } from '../lib/memoryCards'
+import { screenTileDataUrl } from '../lib/screenTiles'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { useWrap } from '../state/store'
 
@@ -17,8 +17,7 @@ export function ReducedMotionIntro() {
   const images = useMemo(() => {
     if (!active) return []
     if (content.memories.length) return content.memories.slice(0, 5).map((m) => ({ src: asset(m.src), alt: m.alt }))
-    const picks = [0, 3, 6, 9, 11].map((i) => content.stations[i])
-    return picks.map((s, i) => ({ src: memoryCardDataUrl(s, i), alt: `${s.month}: ${s.theme}` }))
+    return [0, 2, 3, 5, 7].map((i) => ({ src: screenTileDataUrl(content.screens[i], i), alt: content.screens[i].alt }))
   }, [active])
 
   useEffect(() => {

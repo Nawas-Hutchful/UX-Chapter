@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { content } from '../content'
+import { content, screenNumber } from '../content'
 import { DISPLAY_INDEX, TARGETS } from '../scene/layout'
 import { useWrap } from '../state/store'
 
-/** What a target is called in the UI: a month and theme for a tablet, the year for the wall screen. */
+/** What a target is called in the UI: its number, kicker and title for a tablet, the year for the wall screen. */
 export const targetText = (i: number) => {
   const t = TARGETS[i]
   return t.kind === 'screen' && t.screen
-    ? { eyebrow: t.screen.month, title: t.screen.theme, color: t.screen.color, short: t.screen.month }
+    ? { eyebrow: `${screenNumber(i)} · ${t.screen.kicker}`, title: t.screen.title, color: t.screen.color, short: t.screen.tag }
     : { eyebrow: content.display.label, title: content.display.title, color: '#f5efe6', short: content.ui.yearLabel }
 }
 

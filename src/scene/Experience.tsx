@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useWrap } from '../state/store'
 import { CAMERA } from './layout'
@@ -35,11 +36,24 @@ function Ready() {
   return null
 }
 
+/**
+ * Nothing moves while a memory card or the end screen covers the scene, so stop redrawing it
+ * until they close (saves the GPU, and the battery, while people read).
+ */
+function RenderOnlyWhenNeeded() {
+  const setFrameloop = useThree((s) => s.setFrameloop)
+  const still = useWrap((s) => s.phase === 'card' || s.phase === 'end')
+  useEffect(() => setFrameloop(still ? 'demand' : 'always'), [still, setFrameloop])
+  return null
+}
+
 export function Experience() {
+  const quality = useWrap((s) => s.quality)
+  const setQuality = useWrap((s) => s.setQuality)
   return (
     <Canvas
       className="scene"
-      dpr={[1, 1.5]}
+      dpr={quality === 'high' ? [1, 1.5] : 1}
       camera={{ fov: CAMERA.fov, near: 0.05, far: 80, position: [0, CAMERA.y, CAMERA.restZ] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}
@@ -56,6 +70,9 @@ export function Experience() {
         <Effects />
         <Ready />
       </Suspense>
+      {/* Drop to low quality if the frame rate keeps sagging. */}
+      <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />
+      <RenderOnlyWhenNeeded />
       <CameraRig />
       <IntroDirector />
       <JourneyDirector />
