@@ -24,6 +24,8 @@ export const COUNTER_PATH = new THREE.CatmullRomCurve3([
   new THREE.Vector3(-5.25, 0, -11.0),
 ])
 export const COUNTER = { height: 0.95, depth: 0.6 }
+/** Where the first and last tablets sit along COUNTER_PATH (0–1); the rest are spaced evenly between. */
+export const TABLET_U = { first: 0.08, last: 0.94 }
 export const TABLET = { w: 0.42, h: 0.3, tilt: 0.28, stand: 0.16 }
 
 /** The big white screen on the right wall, above a gold-framed table. */
@@ -91,17 +93,42 @@ export const EXIT_ZONE = [KEY_U[3] + 0.03, KEY_U[5] - 0.02] as const
 export const WALK_STOPS = KEY_U
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 const v = new THREE.Vector3()
+const focus = new THREE.Vector3()
 
-/** Camera pose at walk position u (0–1). */
-export function walkPose(u: number) {
-  const t = Math.min(1, Math.max(0, u))
+/**
+ * Narrow screens: along the counter, turn to follow the row of tablets so each one passes
+ * through the middle of the view, first to last. A landscape lens sees ±40° and takes them
+ * in from the path; a phone sees about ±20°, which would leave the first tablets off to the side.
+ * COUNTER_FOLLOW is the stretch of the walk it covers (the first tablet centered at `from`,
+ * the last at `to`), with `ease` of walk to turn toward the counter and back.
+ */
+const COUNTER_FOLLOW = { from: 0.12, to: 0.47, ease: 0.08 }
+/** How much of that turn applies at a given aspect: none at 16:10 and wider, all of it when portrait. */
+const followWeight = (aspect: number) => clamp01((1.6 - aspect) / 0.6)
+
+/** Camera pose at walk position u (0–1), for a viewport of the given aspect (width / height). */
+export function walkPose(u: number, aspect = 16 / 9) {
+  const t = clamp01(u)
   WALK_CURVE.getPointAt(t, v)
   let i = 0
   while (i < KEY_U.length - 2 && t > KEY_U[i + 1]) i++
   const span = Math.max(1e-6, KEY_U[i + 1] - KEY_U[i])
-  const f = smooth(Math.min(1, Math.max(0, (t - KEY_U[i]) / span)))
-  const yaw = KEYS[i].yaw + (KEYS[i + 1].yaw - KEYS[i].yaw) * f
+  const f = smooth(clamp01((t - KEY_U[i]) / span))
+  let yaw = KEYS[i].yaw + (KEYS[i + 1].yaw - KEYS[i].yaw) * f
+
+  const fw = followWeight(aspect)
+  if (fw > 0) {
+    const { from, to, ease } = COUNTER_FOLLOW
+    const w = fw * smooth(clamp01((t - (from - ease)) / ease)) * smooth(clamp01((to + ease - t) / ease))
+    if (w > 0) {
+      const s = clamp01((t - from) / (to - from))
+      COUNTER_PATH.getPointAt(TABLET_U.first + s * (TABLET_U.last - TABLET_U.first), focus)
+      const toward = Math.atan2(-(focus.x - v.x), -(focus.z - v.z))
+      yaw += (toward - yaw) * w
+    }
+  }
   return { camX: v.x, camY: WALK.y, camZ: v.z, yaw, pitch: 0, fov: WALK.fov }
 }
 
@@ -122,7 +149,7 @@ export interface Target {
 
 /** The tablets (one per screen in the content file), spread along the counter, each facing the room. */
 const SCREEN_TARGETS: Target[] = content.screens.map((screen, index) => {
-  const u = 0.08 + (index / Math.max(1, content.screens.length - 1)) * 0.86
+  const u = TABLET_U.first + (index / Math.max(1, content.screens.length - 1)) * (TABLET_U.last - TABLET_U.first)
   const p = COUNTER_PATH.getPointAt(u)
   const t = COUNTER_PATH.getTangentAt(u)
   // The horizontal normal that points out of the alcove, toward the room (+x side).
@@ -171,9 +198,16 @@ export function facingPose(target: Target, aspect = 16 / 9) {
   return { camX: cam.x, camY: cam.y, camZ: cam.z, yaw, pitch, fov: target.fov }
 }
 
-/** The closest target to walk position u, for the nav highlight. */
-export function nearestTarget(u: number) {
-  const p = walkPose(u)
+/**
+ * The target to highlight in the nav at walk position u: the closest one, or on narrow
+ * screens while the view follows the counter, the tablet in the middle of the view.
+ */
+export function nearestTarget(u: number, aspect = 16 / 9) {
+  const { from, to, ease } = COUNTER_FOLLOW
+  if (followWeight(aspect) >= 0.5 && u >= from - ease / 2 && u <= to + ease / 2) {
+    return Math.round(clamp01((u - from) / (to - from)) * (SCREEN_TARGETS.length - 1))
+  }
+  const p = walkPose(u, aspect)
   let best = -1
   let bestD = Infinity
   for (const t of TARGETS) {
@@ -198,6 +232,18 @@ export const TARGET_WALK_U = TARGETS.map((t) => {
   }
   return best
 })
+
+/**
+ * Where "Back" returns to on the walk for a target: close by, or on narrow screens for a
+ * tablet, the spot where the view following the counter has that tablet in the middle.
+ */
+export function targetWalkU(index: number, aspect = 16 / 9) {
+  if (followWeight(aspect) >= 0.5 && index < SCREEN_TARGETS.length) {
+    const { from, to } = COUNTER_FOLLOW
+    return from + (index / Math.max(1, SCREEN_TARGETS.length - 1)) * (to - from)
+  }
+  return TARGET_WALK_U[index]
+}
 
 /** Where "Use the exit" walks you: up to the opening, then through it. */
 export const EXIT_POSES = {
