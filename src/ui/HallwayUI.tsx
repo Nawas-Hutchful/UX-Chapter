@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { content, screenNumber } from '../content'
 import { DISPLAY_INDEX, TARGETS } from '../scene/layout'
 import { useWrap } from '../state/store'
@@ -25,7 +25,6 @@ export function HallwayUI() {
   const openCard = useWrap((s) => s.openCard)
   const leaveTarget = useWrap((s) => s.leaveTarget)
   const useExit = useWrap((s) => s.useExit)
-  const [walked, setWalked] = useState(false)
   const openBtn = useRef<HTMLButtonElement>(null)
 
   const inHall = phase === 'hallway' || phase === 'facing' || phase === 'returning' || phase === 'card'
@@ -33,7 +32,6 @@ export function HallwayUI() {
   const text = active >= 0 ? targetText(active) : null
   const showExit = phase === 'hallway' && nearExit
 
-  useEffect(() => { if (near >= 0) setWalked(true) }, [near])
   // Move focus to the main action when a screen is faced (keyboard users land on it).
   useEffect(() => { if (facing) openBtn.current?.focus({ preventScroll: true }) }, [facing, active])
 
@@ -41,7 +39,8 @@ export function HallwayUI() {
 
   return (
     <>
-      <p className={`walk-hint ${phase === 'hallway' && !walked && !nearExit ? 'is-visible' : ''}`}>{content.ui.walkHint}</p>
+      {/* Always on while in the hall; it steps up out of the way of the facing controls and the exit button. */}
+      <p className={`walk-hint ${phase === 'card' ? '' : 'is-visible'} ${facing || showExit ? 'is-raised' : ''}`}>{content.ui.walkHint}</p>
 
       <div className={`facing ${facing && text ? 'is-visible' : ''}`} aria-hidden={!facing}>
         {text && (
