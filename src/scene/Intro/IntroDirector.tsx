@@ -11,8 +11,6 @@ const OPEN = -1.75
 
 export const restRig = () => {
   Object.assign(rig, doorPose())
-  rig.walk = 0
-  rig.walkTarget = 0
   rig.doorAngle = 0
   rig.glow = 0
   rig.flood = 0

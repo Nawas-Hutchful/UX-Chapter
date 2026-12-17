@@ -12,9 +12,6 @@ export const rig = {
   yaw: 0,
   pitch: 0,
   fov: CAMERA.fov,
-  /** How far along the walk through the hall you are (0–1), and where scrolling wants you. */
-  walk: 0,
-  walkTarget: 0,
   /** 0 = closed, negative = swung into the hallway (hinge on the right). */
   doorAngle: 0,
   /** Light leaking from behind the door as it slams, 0–1. */
@@ -29,9 +26,6 @@ export const rig = {
   introFx: 0,
   /** Whether memory frames may flash right now. */
   flashing: false,
-  /** Pointer position, −1…1 from the screen center: the hallway look-around follows it. */
-  pointerX: 0,
-  pointerY: 0,
   /** Screen under the pointer, or −1. */
   hoverTarget: -1,
 }

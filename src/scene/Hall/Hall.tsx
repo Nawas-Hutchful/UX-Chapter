@@ -4,7 +4,7 @@ import { Environment, Lightformer, MeshReflectorMaterial, RoundedBox, useTexture
 import * as THREE from 'three'
 import { asset, content } from '../../content'
 import { drawYearDisplay } from '../../lib/yearDisplay'
-import { ALCOVE, COUNTER, COUNTER_PATH, DISPLAY, DISPLAY_INDEX, EXIT, HALL, PLATFORM_Y, TARGETS } from '../layout'
+import { ALCOVE, COUNTER, COUNTER_PATH, DISPLAY, DISPLAY_INDEX, DISPLAY_TABLE, EXIT, HALL, LOUNGE, PLATFORM_EDGE, PLATFORM_Y, TARGETS } from '../layout'
 import { BLACK_WALL, CEILING, DARK_METAL, GOLD, LED, LED_SOFT, woodTexture } from './materials'
 import { extrudeOutline, ribbon, strip, sweptBox } from './geometry'
 import { Tablet, targetGlow, useTargetEvents } from './Tablet'
@@ -146,7 +146,7 @@ function Alcove({ wood }: { wood: THREE.Texture }) {
     }, 0.25, 48)
 
     // The raised platform: a curved front edge out into the room.
-    const edge: [number, number][] = [[-4.85, -2.4], [-3.1, -3.8], [-2.75, -7.6], [-3.05, -11.2], [-4.85, -12.8]]
+    const edge = PLATFORM_EDGE
     const edgeCurve = toCurve(edge)
     const platform = extrudeOutline((s) => {
       const pts = edgeCurve.getPoints(120)
@@ -257,13 +257,8 @@ function SideTable({ x, z, r = 0.3, h = 0.46 }: { x: number; z: number; r?: numb
 function Lounge() {
   return (
     <group>
-      <TubChair x={0.55} z={-5.9} yaw={2.5} />
-      <TubChair x={2.45} z={-5.6} yaw={-2.6} />
-      <TubChair x={1.15} z={-7.9} yaw={0.55} />
-      <TubChair x={3.05} z={-7.5} yaw={-0.85} />
-      <SideTable x={1.65} z={-6.7} r={0.34} />
-      <SideTable x={0.2} z={-7.1} r={0.22} h={0.42} />
-      <SideTable x={3.4} z={-6.4} r={0.22} h={0.42} />
+      {LOUNGE.chairs.map((c, i) => <TubChair key={i} {...c} />)}
+      {LOUNGE.tables.map((t, i) => <SideTable key={i} {...t} />)}
     </group>
   )
 }
@@ -296,7 +291,7 @@ function WallDisplay() {
   })
 
   const { x, y, z, w, h } = DISPLAY
-  const tableX = HALL.maxX - 0.75
+  const tableX = DISPLAY_TABLE.x
   const devices = [-1.3, -0.6, 0.15, 0.85, 1.45]
   return (
     <group>
