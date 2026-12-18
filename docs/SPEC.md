@@ -104,6 +104,11 @@ A single-page, scroll-driven 3D website that wraps up the UX Chapter's year. It 
   the seated crew ("Hi, welcome to the UX Chapter wrap room." from `crew.greeting` in the content file) for a few
   seconds, and again whenever you come close. With reduced motion the bubble appears without its pop and the host
   stays still.
+- **Music:** background music (`music.src` in the content file) starts as the door opens (a click or key press,
+  so the browser allows sound; after a scroll it starts on the next click or key), fades in, and loops for as long as
+  you stay in the hall, cards included. Leaving through the exit or back out of the front door fades it out; coming
+  back in starts it again from the top. A speaker button in the top-right corner, or the M key, switches it off and on, and the
+  choice is remembered. The music pauses while the tab is hidden.
 - **Nav:** a row of dots along the bottom names every screen and walks you to it (keyboard and screen-reader access).
 
 #### Original hallway art direction (reference)
