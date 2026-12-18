@@ -11,6 +11,8 @@ import { HallwayUI } from '../ui/HallwayUI'
 import { MemoryCard } from '../ui/MemoryCard'
 import { EndScreen } from '../ui/EndScreen'
 import { useJourneyInput } from '../ui/useJourneyInput'
+import { SoundToggle } from '../ui/SoundToggle'
+import { useMusic } from '../lib/music'
 
 /** Keep the loader up at least this long so it never flickers. */
 const MIN_LOADER_MS = 900
@@ -20,6 +22,7 @@ export function App() {
   const phase = useWrap((s) => s.phase)
   const startIntro = useWrap((s) => s.startIntro)
   useJourneyInput()
+  useMusic()
 
   useEffect(() => {
     if (!assetsReady || phase !== 'loading') return
@@ -41,6 +44,7 @@ export function App() {
       <EndScreen />
       <ReducedMotionIntro />
       <SkipIntro />
+      <SoundToggle />
       <Footer />
       <Loader />
     </main>

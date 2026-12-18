@@ -63,6 +63,12 @@ body.is-over-target .crosshair__hand { opacity: 1; transform: none; }
 }
 .chip:hover { background: rgba(245, 239, 230, 0.12); border-color: var(--ui-text); }
 .skip { animation: fade-in 0.4s ease both; }
+/* Music on or off, in the corner while you are in the hall */
+.sound { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; animation: fade-in 0.6s ease both; }
+.sound svg { width: 22px; height: 22px; }
+.sound__speaker { fill: var(--ui-text); }
+.sound__wave { fill: none; stroke: var(--ui-text); stroke-width: 1.8; stroke-linecap: round; }
+.sound.is-off { opacity: 0.75; }
 
 .link { background: none; border: 0; padding: 4px 2px; cursor: pointer; color: var(--ui-muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--ui-text); }
@@ -124,7 +130,8 @@ body.is-over-target .crosshair__hand { opacity: 1; transform: none; }
 .walk-hint.is-raised { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 140px); }
 
 /* On touch screens the stick takes the bottom corner, so the hint moves to the top. */
-.walk-hint.is-touch, .walk-hint.is-touch.is-raised { top: calc(max(14px, env(safe-area-inset-top)) + 6px); bottom: auto; width: max-content; max-width: calc(100vw - 40px); }
+/* On touch screens the hint sits at the top, under the music button. */
+.walk-hint.is-touch, .walk-hint.is-touch.is-raised { top: calc(max(12px, env(safe-area-inset-top)) + 54px); bottom: auto; width: max-content; max-width: calc(100vw - 40px); }
 
 /* The thumb stick on touch screens: bottom left, above the nav. */
 .stick {

@@ -33,12 +33,14 @@ export interface WrapContent {
   hint: string
   /** The door hint on touch screens. */
   hintTouch: string
-  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'yearLabel' | 'replay' | 'showPhoto' | 'shelfHint' | 'shelfHintFree' | 'shelfHintTouch' | 'lookPrompt' | 'takeaway', string>
+  ui: Record<'loading' | 'skipIntro' | 'replayIntro' | 'doorLabel' | 'walkHint' | 'walkHintTouch' | 'facingHint' | 'openMemory' | 'back' | 'close' | 'hallwayNav' | 'yearLabel' | 'replay' | 'showPhoto' | 'shelfHint' | 'shelfHintFree' | 'shelfHintTouch' | 'lookPrompt' | 'takeaway' | 'soundOn' | 'soundOff', string>
   memories: Memory[]
   screens: Screen[]
   display: { title: string; subtitle: string; label: string }
   /** The people in the hall; the greeting pops up over one of them as you walk in. */
   crew: { greeting: string }
+  /** Background music in the hall: a file under public/ and how loud it plays (0–1). */
+  music: { src: string; volume: number }
   credits: string[]
 }
 
